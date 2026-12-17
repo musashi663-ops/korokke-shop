@@ -8,10 +8,10 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#7a4a24">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
-  <!-- 看板の文字：Google Fonts の Yusei Magic（SIL Open Font License） -->
+  <!-- 看板の文字：Google Fonts の Hachi Maru Pop（SIL Open Font License） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/qrcode.js" defer></script>
   <script src="js/common.js" defer></script>
@@ -46,9 +46,17 @@
   <!-- 看板の後ろの背景は田んぼの写真（写真：ぱくたそ www.pakutaso.com、撮影 Yukillow） -->
   <section class="signboard" aria-label="お店の看板">
     <div class="signboard__inner">
+      <div class="signboard__board">
+      <!-- 看板を支える2本の木の柱（看板の後ろから田んぼまで伸ばす） -->
+      <span class="signboard__post signboard__post--left" aria-hidden="true"></span>
+      <span class="signboard__post signboard__post--right" aria-hidden="true"></span>
       <svg class="signboard__svg" viewBox="0 0 600 270" role="img" aria-labelledby="sign-title">
         <title id="sign-title">木の看板「ばぁばのコロッケ屋」</title>
         <defs>
+          <!-- 雪の結晶が空に溶けないように付ける、うすい影 -->
+          <filter id="snow-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="1.6" flood-color="#2b4a6b" flood-opacity="0.75"/>
+          </filter>
           <!-- 木目：SVGのノイズ（feTurbulence）を横に引きのばして描く。板ごとに seed を変えて模様を変える -->
           <filter id="grain-1" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.11" numOctaves="4" seed="7" result="n"/>
@@ -127,12 +135,13 @@
         </g>
 
         <!-- 店名（2行）。字のまわりに薄いクリーム色のふちを付けて読みやすく -->
-        <text class="signboard__text" x="300" y="94" text-anchor="middle" font-size="44">ばぁばの</text>
-        <text class="signboard__text" x="300" y="170" text-anchor="middle" font-size="72">コロッケ屋</text>
+        <text class="signboard__text" data-kids="1" x="300" y="94" text-anchor="middle" font-size="44">ばぁばの</text>
+        <text class="signboard__text" data-kids="2" x="300" y="170" text-anchor="middle" font-size="72">コロッケ屋</text>
 
         <!-- 季節・イベントの飾り（js/signboard.js が日付を見て描く） -->
         <g id="sign-deco"></g>
       </svg>
+      </div>
       <p class="signboard__check" id="sign-check" hidden></p>
     </div>
   </section>
