@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ポイントカードをつくる｜コロッケ専門店 ほくほく堂（練習用の架空のお店）</title>
+  <meta name="description" content="練習用の架空のコロッケ専門店のポイントカード新規作成ページです。">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#7a4a24">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/card-new.js" defer></script>
+</head>
+<body>
+  <p class="practice-banner" role="note"><strong>練習用</strong>これは練習用の架空のお店です。実在のお店・住所・電話番号ではありません。</p>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="logo" href="index.html">
+        <svg class="logo__mark" viewBox="0 0 44 34" aria-hidden="true" focusable="false">
+          <ellipse cx="22" cy="18" rx="20" ry="14" fill="#c9731d"/>
+          <ellipse cx="20" cy="15" rx="17" ry="11" fill="#f2b544"/>
+          <circle cx="13" cy="12" r="1.6" fill="#fff8ec"/><circle cx="25" cy="10" r="1.3" fill="#8a3e0c"/>
+          <circle cx="30" cy="17" r="1.4" fill="#8a3e0c"/><circle cx="18" cy="20" r="1.2" fill="#8a3e0c"/>
+          <circle cx="23" cy="16" r="1.1" fill="#fff8ec"/>
+        </svg>
+        <span>ほくほく堂<small>コロッケ専門店（架空）</small></span>
+      </a>
+      <nav class="site-nav" aria-label="サイト内のページ">
+        <ul>
+          <li><a href="index.html">トップ</a></li>
+          <li><a href="reserve.html">予約・取り置き</a></li>
+          <li><a href="card-new.html" aria-current="page">カードをつくる</a></li>
+          <li><a href="card-login.html">ポイント確認</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <h1>ポイントカードをつくる</h1>
+      <p class="lead">お名前などを入れると、カード番号をお出しします。コロッケ1個につき1ポイント、10ポイントでコロッケ1個が無料です。</p>
+
+      <form id="card-form" class="card" novalidate>
+        <p class="form-alert" id="form-alert" role="alert" hidden></p>
+        <div class="form-group">
+          <label for="name">お名前<span class="req">必須</span></label>
+          <span class="hint" id="name-hint">例：ころも 花子</span>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="30" aria-describedby="name-hint name-error" required>
+          <p class="field-error" id="name-error" hidden></p>
+        </div>
+        <div class="form-group">
+          <label for="kana">ふりがな<span class="opt">任意</span></label>
+          <span class="hint" id="kana-hint">ひらがなで。例：ころも はなこ</span>
+          <input type="text" id="kana" name="kana" maxlength="40" aria-describedby="kana-hint kana-error">
+          <p class="field-error" id="kana-error" hidden></p>
+        </div>
+        <div class="form-group">
+          <label for="tel">電話番号<span class="opt">任意</span></label>
+          <span class="hint" id="tel-hint">数字とハイフンのみ。例：000-0000-0000</span>
+          <input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel" maxlength="15" aria-describedby="tel-hint tel-error">
+          <p class="field-error" id="tel-error" hidden></p>
+        </div>
+        <div class="form-group">
+          <label for="birth-month">誕生月<span class="opt">任意</span></label>
+          <span class="hint" id="birth-month-hint">誕生月には、おまけのポイントがつく…という設定の見本です。</span>
+          <select id="birth-month" name="birthMonth" aria-describedby="birth-month-hint">
+            <option value="">選ばない</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="checkbox" for="agree">
+            <input type="checkbox" id="agree" name="agree" aria-describedby="agree-error" required>
+            <span>練習用の見本で、入力した内容はこのブラウザの中にだけ保存されることを理解しました<span class="req">必須</span></span>
+          </label>
+          <p class="field-error" id="agree-error" hidden></p>
+        </div>
+        <button type="submit" class="btn btn--block">カード番号を発行する</button>
+      </form>
+
+      <section id="done-view" class="card" hidden aria-labelledby="done-title" style="text-align:center">
+        <div class="done-mark" aria-hidden="true">✓</div>
+        <h2 id="done-title" tabindex="-1" style="justify-content:center">カードができました</h2>
+        <p><span id="done-name"></span> さんのカード番号</p>
+        <p class="big-number" id="done-no"></p>
+        <p>はじめての登録のお礼に <strong>1ポイント</strong> つけました。</p>
+        <p class="note">この番号はメモするか、次のページのQRコードを画面に残しておいてください。</p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn" id="go-card" href="card.html">ポイントを確認する</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>練習用の架空のお店です。</strong>注文・予約・ポイントは実際には使えません。</p>
+      <p>入力した内容は、このブラウザの中（localStorage）にだけ保存されます。どこにも送信されません。</p>
+      <p>QRコードの表示に <a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a>（MIT License）を使っています。</p>
+    </div>
+  </footer>
+</body>
+</html>
