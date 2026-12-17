@@ -233,51 +233,6 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   border-radius: 13px;
 }
 
-/* 揚げたて時間 */
-.fry-now {
-  background: var(--crust);
-  color: #fff;
-  border-radius: var(--radius);
-  padding: 1rem;
-  margin-bottom: 0.9rem;
-}
-.fry-now__label { font-size: 0.95rem; margin: 0; }
-.fry-now__time {
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.2;
-  margin: 0.1rem 0;
-}
-.fry-now__sub { margin: 0; font-size: 0.95rem; }
-
-.fry-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-.fry-list li {
-  text-align: center;
-  border-radius: 10px;
-  padding: 0.45rem 0.2rem;
-  background: var(--golden-soft);
-  font-weight: 700;
-  border: 2px solid transparent;
-}
-.fry-list li.is-past {
-  background: #efe6d6;
-  color: #5e4a39;
-  text-decoration: line-through;
-  font-weight: 400;
-}
-.fry-list li.is-next {
-  border-color: var(--crust);
-  background: var(--golden);
-}
-.fry-list small { display: block; font-size: 0.75rem; font-weight: 700; text-decoration: none; }
-
 /* 場所と営業時間 */
 .info-list { margin: 0; }
 .info-list div {
@@ -666,7 +621,6 @@ select[aria-invalid="true"] {
   main { padding-top: 1.75rem; }
   .menu-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-  .fry-list { grid-template-columns: repeat(6, 1fr); }
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
   .hero h1 { font-size: 1.7rem; }
@@ -817,4 +771,138 @@ select[aria-invalid="true"] {
 .site-nav.is-stuck.is-banded {
   background: rgba(255, 253, 248, 0.92);
   box-shadow: 0 2px 10px rgba(59, 36, 20, 0.15);
+}
+
+/* ---------- トップ：今日の揚げたて時間（木の枠の黒板） ---------- */
+/* チョークの色は2色だけ：白っぽい色と、時刻の強調の卵色 */
+.blackboard {
+  --chalk: #eeeae0;
+  --chalk-egg: #f3c36a;
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 14px 14px 22px;         /* 木の枠（下は少し太く、チョークを置く台） */
+  border-radius: 14px;
+  /* 看板と同じ明るい木の色。木目はSVGのノイズで描く */
+  background-color: #e3c08b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.11' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.52 0 0 0 0 0.32 0 0 0 0 0.15 2.6 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 600px 300px;
+  box-shadow: inset 0 0 0 2px #8a5a2b, 0 4px 12px rgba(59, 36, 20, 0.25);
+}
+.blackboard__board {
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem 1.1rem 1.4rem;
+  border-radius: 6px;
+  color: var(--chalk);
+  font-family: "Yomogi", "Hiragino Maru Gothic ProN", var(--font);
+  /* 茶色がかった墨色の黒板と、うっすら残ったチョークの消しあと */
+  background-color: #33302c;
+  background-image:
+    radial-gradient(ellipse 38% 18% at 22% 30%, rgba(238, 234, 224, 0.07), transparent 70%),
+    radial-gradient(ellipse 30% 14% at 70% 68%, rgba(238, 234, 224, 0.06), transparent 70%),
+    radial-gradient(ellipse 45% 10% at 55% 15%, rgba(238, 234, 224, 0.045), transparent 70%),
+    linear-gradient(170deg, rgba(238, 234, 224, 0.035) 0 30%, transparent 30% 55%, rgba(238, 234, 224, 0.03) 55% 75%, transparent 75%);
+  box-shadow: inset 0 0 0 2px #2a2724, inset 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+/* 字を少しかすれさせる（SVGフィルター） */
+.blackboard__left,
+.chalk-list { filter: url(#chalk-rough); }
+
+.chalk-title {
+  font-size: 1.35rem;
+  font-weight: 400;
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.45rem;
+  color: var(--chalk);
+  text-shadow: 0 0 1px rgba(238, 234, 224, 0.7);
+  /* チョークの下線（少し波打った線） */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2,5 C40,3 70,6.5 110,4.5 S170,3 198,5.5' fill='none' stroke='%23eeeae0' stroke-width='2.4' stroke-linecap='round' opacity='0.85'/%3E%3C/svg%3E") left bottom / 100% 8px no-repeat;
+  display: inline-block;
+}
+.chalk-title::before { content: none; } /* ふつうの見出しのコロッケの印は付けない */
+.chalk-label { margin: 0; font-size: 1.15rem; }
+.chalk-time {
+  margin: 0.1rem 0 0.6rem;
+  font-size: clamp(3rem, 14vw, 4.2rem);
+  line-height: 1.1;
+  color: var(--chalk-egg);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 2px rgba(243, 195, 106, 0.55);
+}
+.chalk-now.is-done .chalk-time { display: none; }
+.chalk-now.is-done .chalk-label { font-size: 1.3rem; margin: 0.4rem 0 0.9rem; color: var(--chalk-egg); word-break: auto-phrase; }
+.chalk-note { margin: 0; font-size: 1rem; line-height: 1.8; word-break: auto-phrase; }
+
+/* 右側：揚げたて時間の一覧（左との間にチョークの点線） */
+.chalk-list {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+  align-content: center;
+  /* スマホでは上に点線 */
+  background: radial-gradient(circle, rgba(238, 234, 224, 0.6) 1.4px, transparent 1.9px) left top / 12px 4px repeat-x;
+}
+.chalk-item {
+  display: grid;
+  grid-template-columns: 1.6em auto 1.8em;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.5rem;
+  font-size: 1.55rem;
+  line-height: 1.5;
+}
+.chalk-arrow { visibility: hidden; text-align: right; }
+.chalk-item__time { position: relative; padding: 0 0.35em; }
+.chalk-check { width: 1.4em; height: 1.4em; color: var(--chalk); }
+/* 過ぎた時間：字をうすく＋レ点 */
+.chalk-item.is-past .chalk-item__time { opacity: 0.5; }
+/* 次の時間：卵色の字、矢印、チョークの丸 */
+.chalk-item.is-next .chalk-arrow { visibility: visible; color: var(--chalk); }
+.chalk-item.is-next .chalk-item__time { color: var(--chalk-egg); }
+.chalk-circle {
+  position: absolute;
+  left: -0.45em;
+  top: -0.3em;
+  width: calc(100% + 0.9em);
+  height: calc(100% + 0.6em);
+  max-width: none; /* 全体の「svgは親の幅まで」を外す */
+  color: var(--chalk-egg);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+/* 黒板の下のふちに置いたチョーク2本 */
+.chalk-stick {
+  position: absolute;
+  bottom: 6px;
+  height: 9px;
+  border-radius: 3px 5px 5px 3px;
+  box-shadow: 0 2px 2px rgba(59, 36, 20, 0.35);
+}
+.chalk-stick--white {
+  right: 92px; width: 46px;
+  background: linear-gradient(#ffffff, #e4dfd3);
+  transform: rotate(-2deg);
+}
+.chalk-stick--egg {
+  right: 34px; width: 34px;
+  background: linear-gradient(#f8d590, #e2ad4f);
+  transform: rotate(3deg);
+}
+
+/* 画面が広いとき：左に説明、右に一覧、そのあいだにたての点線 */
+@media (min-width: 640px) {
+  .blackboard__board {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0;
+    padding: 1.6rem 1.6rem 1.7rem;
+  }
+  .blackboard__left { padding-right: 1.6rem; }
+  .chalk-list {
+    padding: 0 0 0 1.2rem;
+    background: radial-gradient(circle, rgba(238, 234, 224, 0.6) 1.4px, transparent 1.9px) left top / 4px 12px repeat-y;
+  }
 }

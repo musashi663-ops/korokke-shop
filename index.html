@@ -8,10 +8,10 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#7a4a24">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
-  <!-- 看板の文字：Google Fonts の Hachi Maru Pop（SIL Open Font License） -->
+  <!-- 看板の文字：Google Fonts の Hachi Maru Pop（看板）と Yomogi（黒板）。どちらも SIL Open Font License -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Yomogi&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/qrcode.js" defer></script>
   <script src="js/common.js" defer></script>
@@ -162,15 +162,31 @@
       </figure>
     </section>
 
-    <section class="card" aria-labelledby="fry-title">
-      <h2 id="fry-title">今日の揚げたて時間</h2>
-      <div class="fry-now" aria-live="polite">
-        <p class="fry-now__label" id="fry-label">次の揚げたては</p>
-        <p class="fry-now__time" id="fry-next">--:--</p>
-        <p class="fry-now__sub" id="fry-sub">読み込み中です…</p>
+    <!-- 今日の揚げたて時間：木の枠の黒板 -->
+    <section class="blackboard" aria-labelledby="fry-title">
+      <div class="blackboard__board">
+        <div class="blackboard__left">
+          <h2 id="fry-title" class="chalk-title">今日の揚げたて時間</h2>
+          <div class="chalk-now" aria-live="polite">
+            <p class="chalk-label" id="fry-label">次の揚げたては</p>
+            <p class="chalk-time" id="fry-next">--:--</p>
+          </div>
+          <p class="chalk-note">揚げたての時間に合わせて取り置きすると、いちばんおいしい状態でお渡しできます。</p>
+        </div>
+        <ul class="chalk-list" id="fry-list" aria-label="今日の揚げたて時間の一覧"></ul>
       </div>
-      <ul class="fry-list" id="fry-list" aria-label="今日の揚げる時間の一覧"></ul>
-      <p class="note">揚げたての時間に合わせて取り置きすると、いちばんおいしい状態でお渡しできます。</p>
+      <!-- 黒板の下のふちに置いたチョーク（飾り） -->
+      <span class="chalk-stick chalk-stick--white" aria-hidden="true"></span>
+      <span class="chalk-stick chalk-stick--egg" aria-hidden="true"></span>
+      <!-- チョークの字を少しかすれさせるフィルター -->
+      <svg class="visually-hidden" aria-hidden="true" focusable="false">
+        <filter id="chalk-rough" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise"/>
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="holes"/>
+          <feComposite in="SourceGraphic" in2="holes" operator="in" result="worn"/>
+          <feDisplacementMap in="worn" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
     </section>
 
     <div class="two-col">

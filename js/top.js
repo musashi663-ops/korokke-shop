@@ -3,59 +3,67 @@
   "use strict";
   var H = window.Hokuhoku;
 
+  // ---------- 今日の揚げたて時間（黒板） ----------
+  // 確認用：アドレスの後ろに ?time=14:30 のように付けると、その時刻として表示する
+  function nowMinutes() {
+    var q = new URLSearchParams(location.search).get("time");
+    var m = /^(\d{1,2}):(\d{2})$/.exec(q || "");
+    if (m && +m[1] < 24 && +m[2] < 60) return { min: +m[1] * 60 + +m[2], test: true };
+    var d = new Date();
+    return { min: d.getHours() * 60 + d.getMinutes(), test: false };
+  }
+
+  // チョークで描いたレ点と、手書きの丸
+  var CHECK_SVG = '<svg class="chalk-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M3.5,12.5 L9,19 L21,4.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CIRCLE_SVG = '<svg class="chalk-circle" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<path d="M20,9 C44,1 96,2 111,16 C123,30 98,46 58,46 C22,46 4,37 7,23 C10,13 26,6 44,5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
   function renderFry() {
-    var now = new Date();
-    var nowMin = now.getHours() * 60 + now.getMinutes();
-    var isClosedDay = now.getDay() === H.SHOP.closedDay;
+    var clock = nowMinutes();
+    var nowMin = clock.min;
+    var isClosedDay = !clock.test && new Date().getDay() === H.SHOP.closedDay;
     var list = document.getElementById("fry-list");
     var nextIndex = -1;
     list.innerHTML = "";
 
     H.FRY_TIMES.forEach(function (t, i) {
-      var li = document.createElement("li");
       var m = H.toMinutes(t);
-      // 揚げてから15分間は「揚げたて」とみなす
-      var past = !isClosedDay && m + 15 <= nowMin;
-      if (!past && nextIndex === -1 && !isClosedDay) nextIndex = i;
-      li.textContent = t;
-      if (past) {
-        li.classList.add("is-past");
-        var s = document.createElement("small");
-        s.textContent = "おわり";
-        li.appendChild(s);
-      }
+      // その時刻を過ぎたら「おわり」。10:00より前なら10:00が次
+      var past = !isClosedDay && nowMin > m;
+      var isNext = !past && !isClosedDay && nextIndex === -1;
+      if (isNext) nextIndex = i;
+      var li = document.createElement("li");
+      li.className = "chalk-item" + (past ? " is-past" : "") + (isNext ? " is-next" : "");
+      li.innerHTML =
+        '<span class="chalk-arrow" aria-hidden="true">→</span>' +
+        '<span class="chalk-item__time">' + t + (isNext ? CIRCLE_SVG : "") + "</span>" +
+        (past ? CHECK_SVG : "") +
+        '<span class="visually-hidden">' + (past ? "（終わりました）" : isNext ? "（次の揚げたて）" : "") + "</span>";
       list.appendChild(li);
     });
 
+    var now = document.querySelector(".chalk-now");
     var label = document.getElementById("fry-label");
     var next = document.getElementById("fry-next");
-    var sub = document.getElementById("fry-sub");
 
     if (isClosedDay) {
-      label.textContent = "今日は";
-      next.textContent = "定休日です";
-      sub.textContent = "水曜日はお休みです。明日の11:00から揚げはじめます。";
+      now.classList.add("is-done");
+      label.textContent = "今日は定休日です。また明日どうぞ。";
+      next.textContent = "";
       return;
     }
     if (nextIndex === -1) {
-      label.textContent = "今日の揚げたては";
-      next.textContent = "おわりました";
-      sub.textContent = "また明日、11:00から揚げはじめます。";
+      // 18:00を過ぎたら、大きな時刻は出さずに一言だけ
+      now.classList.add("is-done");
+      label.textContent = "本日の揚げたては終了しました。また明日どうぞ。";
+      next.textContent = "";
       return;
     }
-    var li = list.children[nextIndex];
-    li.classList.add("is-next");
+    now.classList.remove("is-done");
     var t = H.FRY_TIMES[nextIndex];
-    var diff = H.toMinutes(t) - nowMin;
+    label.textContent = H.toMinutes(t) === nowMin ? "いま揚げたて！" : "次の揚げたては";
     next.textContent = t;
-    if (diff <= 0) {
-      label.textContent = "いま揚げたて！";
-      sub.textContent = t + "に揚がったばかりです。お早めにどうぞ。";
-    } else {
-      label.textContent = "次の揚げたては";
-      var h = Math.floor(diff / 60), m2 = diff % 60;
-      sub.textContent = "あと" + (h ? h + "時間" : "") + (m2 || !h ? m2 + "分" : "") + "で揚がります。";
-    }
   }
 
   function renderStatus() {
