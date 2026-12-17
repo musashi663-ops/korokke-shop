@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>トップ｜コロッケ専門店 ほくほく堂（練習用の架空のお店）</title>
-  <meta name="description" content="練習用の架空のコロッケ専門店「ほくほく堂」のサイトです。揚げたて時間・営業時間・メニュー。">
+  <title>トップ｜ばぁばのコロッケ屋（練習用の架空のお店）</title>
+  <meta name="description" content="練習用の架空のコロッケ専門店「ばぁばのコロッケ屋」のサイトです。揚げたて時間・営業時間・メニュー。">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#7a4a24">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
+  <!-- 看板の文字：Google Fonts の Yusei Magic（SIL Open Font License） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/qrcode.js" defer></script>
   <script src="js/common.js" defer></script>
   <script src="js/top.js" defer></script>
+  <script src="js/signboard.js" defer></script>
 </head>
 <body>
   <p class="practice-banner" role="note"><strong>練習用</strong>これは練習用の架空のお店です。実在のお店・住所・電話番号ではありません。</p>
@@ -25,7 +30,7 @@
           <circle cx="30" cy="17" r="1.4" fill="#8a3e0c"/><circle cx="18" cy="20" r="1.2" fill="#8a3e0c"/>
           <circle cx="23" cy="16" r="1.1" fill="#fff8ec"/>
         </svg>
-        <span>ほくほく堂<small>コロッケ専門店（架空）</small></span>
+        <span>ばぁばのコロッケ屋<small>コロッケ専門店（架空）</small></span>
       </a>
       <nav class="site-nav" aria-label="サイト内のページ">
         <ul>
@@ -39,6 +44,97 @@
   </header>
 
   <main id="main">
+    <section class="signboard" aria-label="お店の看板">
+      <svg class="signboard__svg" viewBox="0 0 600 270" role="img" aria-labelledby="sign-title">
+        <title id="sign-title">木の看板「ばぁばのコロッケ屋」</title>
+        <defs>
+          <!-- 木目：SVGのノイズ（feTurbulence）を横に引きのばして描く。板ごとに seed を変えて模様を変える -->
+          <filter id="grain-1" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.11" numOctaves="4" seed="7" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <filter id="grain-2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.003 0.09" numOctaves="4" seed="21" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <filter id="grain-3" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.004 0.13" numOctaves="4" seed="42" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <!-- 細かい木の繊維 -->
+          <filter id="fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="3" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12  1.4 0 0 0 -0.55"/>
+          </filter>
+          <!-- 板の上下のふくらみ（光の当たり方） -->
+          <linearGradient id="plank-shade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3dc" stop-opacity="0.35"/>
+            <stop offset="0.45" stop-color="#fff3dc" stop-opacity="0"/>
+            <stop offset="1" stop-color="#6b3d17" stop-opacity="0.22"/>
+          </linearGradient>
+          <radialGradient id="nail" cx="0.38" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#f4f1ec"/>
+            <stop offset="0.5" stop-color="#a7a19a"/>
+            <stop offset="1" stop-color="#4f4943"/>
+          </radialGradient>
+          <filter id="plank-shadow" x="-5%" y="-10%" width="110%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#4a2a12" flood-opacity="0.35"/>
+          </filter>
+          <!-- 板の形：端と角を欠けたようにラフにする -->
+          <clipPath id="clip-1"><path id="p1" d="M76,44 L150,41 L262,43 L371,39 L470,41 L503,38 L512,45 L520,47 L517,58 L524,66 L516,79 L522,92 L515,104 L509,111 L420,113 L300,110 L190,113 L96,111 L82,113 L73,103 L77,91 L69,80 L74,67 L68,57 L71,48 Z"/></clipPath>
+          <clipPath id="clip-2"><path id="p2" d="M30,108 L120,104 L250,107 L390,103 L520,106 L571,104 L580,111 L577,121 L586,130 L579,143 L584,156 L578,168 L582,177 L570,183 L470,180 L340,184 L210,181 L90,184 L33,181 L24,172 L29,160 L20,149 L27,137 L19,125 L25,114 Z"/></clipPath>
+          <clipPath id="clip-3"><path id="p3" d="M108,176 L200,179 L330,175 L450,178 L533,176 L541,185 L548,190 L543,203 L550,214 L544,228 L547,240 L536,246 L440,244 L320,247 L210,243 L118,246 L104,241 L100,229 L106,217 L98,206 L104,194 L99,183 Z"/></clipPath>
+        </defs>
+
+        <!-- 3枚の板（下から順に重ねる） -->
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-1)">
+            <rect x="60" y="30" width="470" height="90" fill="#e3c08b"/>
+            <rect x="60" y="30" width="470" height="90" filter="url(#grain-1)"/>
+            <rect x="60" y="30" width="470" height="90" filter="url(#fiber)"/>
+            <rect x="60" y="30" width="470" height="90" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p1" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-2)">
+            <rect x="10" y="98" width="585" height="92" fill="#e8c794"/>
+            <rect x="10" y="98" width="585" height="92" filter="url(#grain-2)"/>
+            <rect x="10" y="98" width="585" height="92" filter="url(#fiber)"/>
+            <rect x="10" y="98" width="585" height="92" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p2" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-3)">
+            <rect x="90" y="168" width="465" height="85" fill="#dfba82"/>
+            <rect x="90" y="168" width="465" height="85" filter="url(#grain-3)"/>
+            <rect x="90" y="168" width="465" height="85" filter="url(#fiber)"/>
+            <rect x="90" y="168" width="465" height="85" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p3" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+
+        <!-- くぎの頭（各板の両端） -->
+        <g class="nails">
+          <circle cx="92" cy="76" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="498" cy="75" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="44" cy="144" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="562" cy="142" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="122" cy="211" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="526" cy="212" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+        </g>
+
+        <!-- 店名（2行）。字のまわりに薄いクリーム色のふちを付けて読みやすく -->
+        <text class="signboard__text" x="300" y="94" text-anchor="middle" font-size="44">ばぁばの</text>
+        <text class="signboard__text" x="300" y="170" text-anchor="middle" font-size="72">コロッケ屋</text>
+
+        <!-- 季節・イベントの飾り（js/signboard.js が日付を見て描く） -->
+        <g id="sign-deco"></g>
+      </svg>
+      <p class="signboard__check" id="sign-check" hidden></p>
+    </section>
+
     <section class="hero" aria-labelledby="hero-title">
       <h1 id="hero-title">揚げたての、ほくほくを。</h1>
       <p>じゃがいもをふかすところから、毎日お店で手づくり。<br>ころもがサクッと鳴る音まで、おいしく届けたいコロッケ屋です。</p>
@@ -70,7 +166,7 @@
         <h2 id="shop-title">場所と営業時間</h2>
         <p><span class="today-status" id="today-status">今日の営業</span></p>
         <dl class="info-list">
-          <div><dt>店名</dt><dd>コロッケ専門店 ほくほく堂</dd></div>
+          <div><dt>店名</dt><dd>ばぁばのコロッケ屋</dd></div>
           <div><dt>住所</dt><dd>〒000-0000<br>架空県ころも市あげたて町1-2-3<br><small>（架空の住所です）</small></dd></div>
           <div><dt>営業時間</dt><dd>11:00〜19:30<br><small>売り切れしだい終了</small></dd></div>
           <div><dt>定休日</dt><dd>毎週水曜日</dd></div>

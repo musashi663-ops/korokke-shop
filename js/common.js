@@ -7,7 +7,7 @@
 
   // ---- お店の情報（すべて架空） ----
   var SHOP = {
-    name: "コロッケ専門店 ほくほく堂",
+    name: "ばぁばのコロッケ屋",
     address: "〒000-0000 架空県ころも市あげたて町1-2-3（架空の住所です）",
     tel: "000-0000-0000（架空の番号です）",
     openTime: "11:00",
@@ -116,7 +116,7 @@
   function newCardNo(existing) {
     var no;
     do {
-      var body = "8"; // ほくほく堂のカードは8から始まる
+      var body = "8"; // ばぁばのコロッケ屋のカードは8から始まる
       var arr = new Uint32Array(10);
       if (window.crypto && window.crypto.getRandomValues) {
         window.crypto.getRandomValues(arr);

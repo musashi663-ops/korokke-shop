@@ -1,5 +1,5 @@
 /* =========================================================
-   コロッケ専門店 ほくほく堂（練習用の架空のお店）
+   ばぁばのコロッケ屋（練習用の架空のお店）
    スマホ優先。色はすべて文字と背景の差（コントラスト）を確認済み
    ========================================================= */
 
@@ -663,4 +663,35 @@ select[aria-invalid="true"] {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+}
+
+/* ---------- トップの木の看板 ---------- */
+.signboard {
+  background: #f3e7d1; /* 生成り（やさしいベージュ） */
+  border-radius: 20px;
+  padding: 0.75rem 0.5rem 0.5rem;
+  margin: 0 0 1.25rem;
+  text-align: center;
+}
+.signboard__svg {
+  display: block;
+  width: 100%;          /* スマホでは画面幅に合わせて縮む */
+  max-width: 640px;     /* PCでは大きくなりすぎない */
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.signboard__text {
+  font-family: "Yusei Magic", "Hiragino Maru Gothic ProN", var(--font);
+  fill: #4a2810;                /* 濃い茶色の字 */
+  stroke: #fff4dc;              /* 薄いクリーム色のふち */
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;     /* ふちを字の下に描く */
+  letter-spacing: 0.04em;
+}
+.signboard__check {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
 }
