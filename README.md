@@ -33,7 +33,10 @@
 - トップの看板の後ろの田んぼの写真: `images/tanbotohatake_TP_V.jpg`
   - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
   - 写真のページ: https://www.pakutaso.com/en/20221211355post-44304.html （撮影: Yukillow）
-  - ぱくたその利用規約にそって、サイトのフッター（一番下）にもクレジットとリンクを入れています。
+- トップの「孫たちの『いつか』から生まれたお店」の枠のコロッケの写真: `images/taifu-korokke0I9A0011_TP_V_edited.jpg`
+  - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
+  - 写真のページ: https://www.pakutaso.com/20160817235post-8738.html （撮影: susi-paku）
+- ぱくたその利用規約にそって、サイトのフッター（一番下）にもクレジットとリンクを入れています。
 
 ## 手元で見るには
 ```
