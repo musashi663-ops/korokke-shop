@@ -679,8 +679,6 @@ select[aria-invalid="true"] {
   background-repeat: no-repeat;
   padding: 1rem 0.5rem clamp(7rem, 22vw, 15rem); /* 下の余白で田んぼと山を見せる */
   text-align: center;
-  position: relative;
-  overflow: hidden;
   /* 看板の幅。前より約2割小さく（スマホ：画面の8割、PC：最大512px） */
   --board-w: min(80vw, 512px);
 }
@@ -695,41 +693,8 @@ select[aria-invalid="true"] {
   margin: 0 auto;
   overflow: visible;
   position: relative;
-  z-index: 1;            /* 柱より手前に出す */
   /* 看板全体の右下に影を付けて、立体的に見せる */
   filter: drop-shadow(6px 9px 6px rgba(45, 28, 12, 0.45));
-}
-
-/* 看板を支える2本の木の柱：看板の後ろから田んぼ（写真の地面）まで伸ばす */
-.signboard__post {
-  position: absolute;
-  z-index: 0;
-  top: calc(1rem + var(--board-w) * 0.36);   /* いちばん下の板の後ろから */
-  bottom: clamp(1.25rem, 4vw, 3.5rem);       /* 田んぼの中で止める */
-  width: calc(var(--board-w) * 0.038);
-  min-width: 9px;
-  transform: translateX(-50%);
-  border-radius: 3px 3px 2px 2px;
-  background:
-    linear-gradient(90deg, rgba(80, 45, 15, 0.5), rgba(80, 45, 15, 0) 30%,
-      rgba(255, 240, 210, 0.3) 50%, rgba(80, 45, 15, 0) 70%, rgba(80, 45, 15, 0.55)),
-    repeating-linear-gradient(90deg, #d4ac74 0 3px, #c99d63 3px 5px, #dab57f 5px 9px);
-  box-shadow: 2px 0 3px rgba(45, 28, 12, 0.3);
-}
-.signboard__post--left { left: calc(50% - var(--board-w) * 0.22); }
-.signboard__post--right { left: calc(50% + var(--board-w) * 0.22); }
-/* 柱の足もとのぼかした影 */
-.signboard__post::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  width: 520%;
-  height: 18px;
-  transform: translateX(-42%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(15, 30, 5, 0.85), rgba(15, 30, 5, 0.35) 45%, rgba(15, 30, 5, 0) 72%);
-  filter: blur(3px);
 }
 
 /* 雪の結晶が空に溶けないように、うすい影を付ける */
