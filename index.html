@@ -43,8 +43,9 @@
     </div>
   </header>
 
-  <main id="main">
-    <section class="signboard" aria-label="お店の看板">
+  <!-- 看板の後ろの背景は田んぼの写真（写真：ぱくたそ www.pakutaso.com、撮影 Yukillow） -->
+  <section class="signboard" aria-label="お店の看板">
+    <div class="signboard__inner">
       <svg class="signboard__svg" viewBox="0 0 600 270" role="img" aria-labelledby="sign-title">
         <title id="sign-title">木の看板「ばぁばのコロッケ屋」</title>
         <defs>
@@ -133,8 +134,10 @@
         <g id="sign-deco"></g>
       </svg>
       <p class="signboard__check" id="sign-check" hidden></p>
-    </section>
+    </div>
+  </section>
 
+  <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <h1 id="hero-title">揚げたての、ほくほくを。</h1>
       <p>じゃがいもをふかすところから、毎日お店で手づくり。<br>ころもがサクッと鳴る音まで、おいしく届けたいコロッケ屋です。</p>
@@ -209,6 +212,7 @@
       <p><strong>練習用の架空のお店です。</strong>注文・予約・ポイントは実際には使えません。</p>
       <p>入力した内容は、このブラウザの中（localStorage）にだけ保存されます。どこにも送信されません。</p>
       <p>QRコードの表示に <a href="https://github.com/kazuhikoarase/qrcode-generator">qrcode-generator</a>（MIT License）を使っています。</p>
+      <p>写真：<a href="https://www.pakutaso.com/">ぱくたそ（www.pakutaso.com）</a></p>
     </div>
   </footer>
 </body>

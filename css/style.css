@@ -666,12 +666,23 @@ select[aria-invalid="true"] {
 }
 
 /* ---------- トップの木の看板 ---------- */
+/* 看板の後ろは田んぼの写真。画面の横いっぱいに広げる（写真：ぱくたそ） */
 .signboard {
-  background: #f3e7d1; /* 生成り（やさしいベージュ） */
-  border-radius: 20px;
-  padding: 0.75rem 0.5rem 0.5rem;
-  margin: 0 0 1.25rem;
+  background-color: #cfe3f2; /* 写真が読みこまれるまでの空の色 */
+  background-image:
+    /* 看板の字が読みやすいように、空のあたりに薄い白を重ねる */
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%),
+    url("../images/tanbotohatake_TP_V.jpg");
+  background-size: cover;
+  /* 横はまん中、たては少し上寄り：上に空（看板の場所）、下に山と田んぼが見えるように */
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  padding: 1rem 0.5rem clamp(7rem, 22vw, 15rem); /* 下の余白で田んぼと山を見せる */
   text-align: center;
+}
+.signboard__inner {
+  max-width: 960px;
+  margin: 0 auto;
 }
 .signboard__svg {
   display: block;
@@ -691,7 +702,20 @@ select[aria-invalid="true"] {
   letter-spacing: 0.04em;
 }
 .signboard__check {
+  display: inline-block;
   margin: 0.4rem 0 0;
+  padding: 0.1rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(255, 248, 236, 0.92); /* 写真の上でも読めるように */
   font-size: 0.85rem;
   color: var(--ink-soft);
+}
+.signboard__check[hidden] { display: none; }
+
+/* 広い画面：写真の欄を少し高くして、山と田んぼが切れないように下寄りを見せる */
+@media (min-width: 1000px) {
+  .signboard {
+    min-height: min(44vw, 760px);
+    background-position: center 58%;
+  }
 }
