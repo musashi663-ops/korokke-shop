@@ -20,7 +20,9 @@
 </head>
 <body>
   <p class="practice-banner" role="note"><strong>練習用</strong>これは練習用の架空のお店です。実在のお店・住所・電話番号ではありません。</p>
-  <header class="site-header">
+  <!-- トップだけ：ヘッダーと看板を、田んぼの写真の上にのせる -->
+  <div class="top-hero">
+  <header class="site-header site-header--photo">
     <div class="site-header__inner">
       <a class="logo" href="index.html">
         <svg class="logo__mark" viewBox="0 0 44 34" aria-hidden="true" focusable="false">
@@ -143,6 +145,7 @@
     </div>
   </section>
 
+  </div>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <h1 id="hero-title">揚げたての、ほくほくを。</h1>
