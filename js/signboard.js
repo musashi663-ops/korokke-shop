@@ -299,5 +299,49 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", render);
+  // ---------- 店名の字を「5歳の子が書いたような」字にする ----------
+  // 1文字ずつ <tspan>（SVGの中の span）に分けて、傾き・上下のずれ・大きさをばらばらにする。
+  // 乱数は「種（seed）」を決めた並びなので、開くたびに同じ形になる。
+  function seededRandom(seed) {
+    // mulberry32：同じ種からは、いつも同じ数の並びが出る小さな乱数のしくみ
+    return function () {
+      seed |= 0;
+      seed = (seed + 0x6d2b79f5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var KIDS_SEED = 20261217; // 固定の種（変えると字の並びの形が変わる）
+  var TILT = 11;            // 傾き ±11度
+  var SHIFT = 4;            // 上下のずれ ±4px
+  var SIZE_MIN = 0.85, SIZE_MAX = 1.15; // 大きさ 0.85〜1.15倍
+
+  function kidsLettering() {
+    var rand = seededRandom(KIDS_SEED);
+    var between = function (a, b) { return a + (b - a) * rand(); };
+    var NS = "http://www.w3.org/2000/svg";
+    document.querySelectorAll(".signboard__text[data-kids]").forEach(function (text) {
+      var chars = Array.from(text.textContent.trim());
+      var base = parseFloat(text.getAttribute("font-size")) || 40;
+      var prevShift = 0;
+      text.textContent = "";
+      chars.forEach(function (ch) {
+        var tspan = document.createElementNS(NS, "tspan");
+        var shift = between(-SHIFT, SHIFT);
+        tspan.textContent = ch;
+        tspan.setAttribute("rotate", between(-TILT, TILT).toFixed(1));
+        tspan.setAttribute("dy", (shift - prevShift).toFixed(1)); // dy は前の字からのずれなので差をとる
+        tspan.setAttribute("font-size", (base * between(SIZE_MIN, SIZE_MAX)).toFixed(1));
+        prevShift = shift;
+        text.appendChild(tspan);
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    kidsLettering();
+    render();
+  });
 })();
