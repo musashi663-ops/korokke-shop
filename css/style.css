@@ -207,15 +207,30 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   box-shadow: var(--shadow);
   position: relative;
   overflow: hidden;
+  display: grid;
+  gap: 1.1rem;
 }
-.hero h1 { margin-top: 0; font-size: 1.55rem; padding-right: 64px; }
-.hero p { margin: 0 0 0.9rem; }
-.hero__korokke {
-  position: absolute;
-  right: 8px; top: 10px;
-  width: 64px; height: 48px;
-  opacity: 0.9;
-  pointer-events: none;
+.hero h1 { margin-top: 0; font-size: 1.45rem; }
+.hero p { margin: 0; line-height: 1.95; }
+/* 言葉の切れ目で改行する（対応していないブラウザでは今までどおり） */
+.hero h1, .hero p { word-break: auto-phrase; }
+/* コロッケの写真：角を丸め、白いふちと少しの傾きで、あたたかい雰囲気に */
+.hero__photo {
+  margin: 0;
+  order: -1; /* スマホでは写真を上に */
+  padding: 6px;
+  background: #fffdf8;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 rgba(59, 36, 20, 0.1), 0 8px 20px rgba(59, 36, 20, 0.18);
+  transform: rotate(-1.2deg);
+}
+.hero__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 13px;
 }
 
 /* 揚げたて時間 */
@@ -654,9 +669,9 @@ select[aria-invalid="true"] {
   .fry-list { grid-template-columns: repeat(6, 1fr); }
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
-  .hero h1 { font-size: 2rem; }
-  .hero__korokke { width: 150px; height: 112px; right: 24px; top: 24px; }
-  .hero h1 { padding-right: 160px; }
+  .hero h1 { font-size: 1.7rem; }
+  .hero { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 1.75rem; }
+  .hero__photo { order: 0; transform: rotate(1.5deg); }
   .narrow { max-width: 620px; margin-left: auto; margin-right: auto; }
   .sticky-bar { border-radius: 14px 14px 0 0; margin-left: 0; margin-right: 0; }
 }
@@ -694,6 +709,9 @@ select[aria-invalid="true"] {
 }
 .site-header--photo .logo small { color: var(--ink-soft); }
 .site-header--photo .logo__mark { filter: drop-shadow(0 0 2px #fff); }
+/* ボタンの上の余白を内側にして、固定したときの高さを正しく測れるように */
+.site-header--photo .site-nav { padding-top: 0.5rem; }
+.site-header--photo .site-nav ul { margin-top: 0; }
 .site-header--photo .site-nav a {
   background: rgba(255, 255, 255, 0.62); /* 写真が少し透けるうすい白 */
   color: var(--crust-dark);              /* 茶色の字 */
@@ -780,4 +798,23 @@ select[aria-invalid="true"] {
 }
 @media (min-width: 1700px) {
   .top-hero { background-position: center 58%; }
+}
+
+/* ---------- トップ：上の4つのボタン（ナビ）をスクロールしてもついてくるように ---------- */
+/* js/sticky-nav.js が、ボタンが画面の上に来たら is-stuck を、写真より下に来たら is-banded を付ける */
+.site-nav.is-stuck {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  /* ヘッダーの中身と同じ左はしにそろえる */
+  padding: 0.45rem max(1rem, calc((100% - 960px) / 2 + 1rem));
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.site-nav.is-stuck ul { margin: 0; padding: 0; }
+/* 写真より下では、ボタンのうしろにうすい白の帯を付けて読みやすく */
+.site-nav.is-stuck.is-banded {
+  background: rgba(255, 253, 248, 0.92);
+  box-shadow: 0 2px 10px rgba(59, 36, 20, 0.15);
 }
