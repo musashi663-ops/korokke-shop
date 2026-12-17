@@ -10,8 +10,8 @@
     name: "ばぁばのコロッケ屋",
     address: "〒000-0000 架空県ころも市あげたて町1-2-3（架空の住所です）",
     tel: "000-0000-0000（架空の番号です）",
-    openTime: "11:00",
-    closeTime: "19:30",
+    openTime: "10:00",
+    closeTime: "19:00",
     closedDay: 3, // 0=日曜 … 3=水曜
     closedDayLabel: "毎週水曜日",
     siteUrl: "https://musashi663-ops.github.io/korokke-shop/"

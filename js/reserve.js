@@ -85,7 +85,7 @@
   function slotsFor(dateObj) {
     var slots = [];
     var open = H.toMinutes(H.SHOP.openTime);
-    var last = H.toMinutes(H.SHOP.closeTime) - 30; // 閉店30分前まで
+    var last = H.toMinutes(H.SHOP.closeTime); // 閉店の時刻（19:00）まで選べる
     var isToday = dateObj && dateObj.getTime() === today0().getTime();
     var now = new Date();
     var earliest = isToday ? now.getHours() * 60 + now.getMinutes() + 30 : 0;
