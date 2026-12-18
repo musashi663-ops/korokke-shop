@@ -40,9 +40,11 @@
 - 確認用: アドレスの後ろに `?time=14:30` のように付けると、その時刻として表示します（例: `?time=09:30`、`?time=18:30`）。
 
 ## 写真の出典
-- トップの看板の後ろの田んぼの写真: `images/tanbotohatake_TP_V.jpg`
+- トップの看板の後ろの田んぼの写真（季節で切りかえ）: `images/spring.webp`（3〜5月）、`images/summer.webp`（6〜8月）、`images/autumn.webp`（9〜11月）、`images/winter.webp`（12〜2月）
+  - ぱくたそ（Yukillow）の写真をAIで季節に加工
   - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
-  - 写真のページ: https://www.pakutaso.com/en/20221211355post-44304.html （撮影: Yukillow）
+  - もとの写真のページ: https://www.pakutaso.com/en/20221211355post-44304.html （撮影: Yukillow）
+  - 確認用: アドレスの後ろに `?date=2027-04-10` のように付けると、その日の季節の背景で表示します（看板の飾りと同じしくみ。例: `?date=2027-08-01`、`?date=2027-10-10`、`?date=2027-02-10`）。
 - トップの「孫たちの『いつか』から生まれたお店」の枠のコロッケの写真: `images/taifu-korokke0I9A0011_TP_V_edited.jpg`
   - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
   - 写真のページ: https://www.pakutaso.com/20160817235post-8738.html （撮影: susi-paku）
