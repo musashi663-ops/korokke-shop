@@ -7,18 +7,26 @@
   var qty = {};
   var pending = null; // 確認中の内容
 
+  // 今日（アドレスに ?date=2027-04-10 のように付けると、その日として試せる。確認用）
+  var DAY = H.currentDay();
+  var SEASON = H.pickSeason(DAY.m);
+  // 選べる品：定番4品と、今の季節の1品
+  var menu = H.menuFor(DAY.m);
+
   var form, alertBox, dateInput, timeSelect, nameInput, telInput, cardInput;
 
   // ---------- 商品と個数 ----------
   function renderItems() {
     var ul = document.getElementById("qty-list");
     ul.innerHTML = "";
-    H.MENU.forEach(function (item) {
+    menu.forEach(function (item) {
       qty[item.id] = 0;
       var li = document.createElement("li");
       li.className = "qty-item";
       li.innerHTML =
-        '<span class="qty-item__name" id="nm-' + item.id + '">' + H.escapeHTML(item.name) +
+        '<span class="qty-item__name" id="nm-' + item.id + '">' +
+        (item.season ? '<span class="qty-item__kind">季節の1品・' + SEASON.label + "（" + SEASON.months + "）だけ</span>" : "") +
+        H.escapeHTML(item.name) +
         '<span class="qty-item__price">' + H.yen(item.price) + "</span></span>" +
         '<span class="stepper" role="group" aria-labelledby="nm-' + item.id + '">' +
         '<button type="button" data-id="' + item.id + '" data-step="-1" aria-label="' + H.escapeHTML(item.name) + 'を1個へらす" disabled>－</button>' +
@@ -37,6 +45,8 @@
       updateItem(id);
       updateTotal();
       if (totalCount() > 0) clearItemsError();
+      // 季節の品をふやしたりへらしたりしたら、受け取り日の確認もやり直す
+      if (dateInput.value) H.setError(dateInput, checkDate());
     });
   }
 
@@ -49,10 +59,10 @@
   }
 
   function totalCount() {
-    return H.MENU.reduce(function (s, m) { return s + qty[m.id]; }, 0);
+    return menu.reduce(function (s, m) { return s + qty[m.id]; }, 0);
   }
   function totalPrice() {
-    return H.MENU.reduce(function (s, m) { return s + qty[m.id] * m.price; }, 0);
+    return menu.reduce(function (s, m) { return s + qty[m.id] * m.price; }, 0);
   }
   function updateTotal() {
     document.getElementById("total-count").textContent = totalCount();
@@ -72,6 +82,7 @@
 
   // ---------- 受け取り日時 ----------
   function today0() {
+    if (DAY.has) return new Date(DAY.y, DAY.m - 1, DAY.d); // ?date= で試しているとき
     var d = new Date();
     d.setHours(0, 0, 0, 0);
     return d;
@@ -136,8 +147,23 @@
     if (d < t0) return "過ぎた日は選べません。今日以降の日を選んでください。";
     if (d > addDays(t0, DAYS_AHEAD)) return "予約できるのは" + DAYS_AHEAD + "日先（" + H.formatDateJa(addDays(t0, DAYS_AHEAD)) + "）までです。";
     if (d.getDay() === H.SHOP.closedDay) return "水曜日は定休日です。ほかの日を選んでください。";
+    // 季節の1品は、その季節の日にだけ受け取れる
+    var seasonItem = menu.filter(function (m) { return m.season && qty[m.id] > 0; })[0];
+    if (seasonItem && H.pickSeason(d.getMonth() + 1).id !== seasonItem.season) {
+      var last = lastDayOfSeason();
+      return seasonItem.name + "は" + SEASON.label + "（" + SEASON.months + "）だけの品です。" +
+        H.formatDateJa(last) + "までの日を選ぶか、" + seasonItem.name + "を0個にしてください。";
+    }
     return "";
   }
+  // 今の季節の最後の日（例：冬なら2月の最後の日）
+  function lastDayOfSeason() {
+    var t0 = today0();
+    var y = t0.getFullYear();
+    if (SEASON.endMonth < t0.getMonth() + 1) y++; // 12月に見たときの冬の終わりは、次の年の2月
+    return new Date(y, SEASON.endMonth, 0);
+  }
+
   function checkTime() {
     if (!timeSelect.value) return "受け取り時間を選んでください。";
     var d = H.parseDateValue(dateInput.value);
@@ -202,7 +228,7 @@
   }
 
   function buildPending() {
-    var items = H.MENU.filter(function (m) { return qty[m.id] > 0; }).map(function (m) {
+    var items = menu.filter(function (m) { return qty[m.id] > 0; }).map(function (m) {
       return { id: m.id, name: m.name, price: m.price, qty: qty[m.id] };
     });
     var cardNo = cardInput.value.trim() ? H.normalizeCardNo(cardInput.value) : "";
@@ -314,6 +340,26 @@
     // カードページから来たときは番号を入れておく
     var qs = new URLSearchParams(location.search);
     if (qs.get("card")) cardInput.value = H.normalizeCardNo(qs.get("card"));
+
+    // トップのメニューの「これを取り置き」から来たときは、その品を1個選んでおく
+    var notice = document.getElementById("items-notice");
+    var notes = [];
+    if (DAY.has) notes.push("確認用の表示：" + DAY.y + "年" + DAY.m + "月" + DAY.d + "日として表示しています。");
+    var wanted = qs.get("item");
+    if (wanted && Object.prototype.hasOwnProperty.call(qty, wanted)) {
+      qty[wanted] = 1;
+      updateItem(wanted);
+      updateTotal();
+      notes.push(H.findMenu(wanted).name + "を1個選んであります。個数は「＋」「－」で変えられます。");
+    } else if (wanted && H.findMenu(wanted)) {
+      var it = H.findMenu(wanted);
+      var ss = H.SEASONS[it.season];
+      notes.push(it.name + "は" + ss.label + "（" + ss.months + "）だけの品なので、今は選べません。");
+    }
+    if (notes.length) {
+      notice.textContent = notes.join("");
+      notice.hidden = false;
+    }
 
     dateInput.addEventListener("change", function () {
       fillTimes();
