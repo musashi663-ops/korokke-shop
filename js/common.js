@@ -21,20 +21,75 @@
   var FRY_TIMES = ["10:00", "12:00", "14:00", "16:00", "18:00"]; // 2時間おき
 
   // ---- メニュー ----
-  var MENU = [
+  // 定番：いつでもある4品
+  var REGULAR = [
     { id: "danshaku", name: "男爵いものほくほくコロッケ", price: 150,
-      desc: "いちばん人気。じゃがいもと玉ねぎだけの、まっすぐな味。", c1: "#f7cf7a", c2: "#c9731d", tag: "定番" },
+      desc: "いちばん人気。じゃがいもと玉ねぎだけの、まっすぐな味。" },
     { id: "gyu", name: "牛肉コロッケ", price: 190,
-      desc: "甘辛く炒めた牛肉がたっぷり。ソースなしでもおいしい。", c1: "#f2b95c", c2: "#a5561a" },
-    { id: "kabocha", name: "かぼちゃコロッケ", price: 170,
-      desc: "やさしい甘さ。小さなお子さまにも。", c1: "#f9c94d", c2: "#d77f1c" },
+      desc: "甘辛く炒めた牛肉がたっぷり。ソースなしでもおいしい。" },
     { id: "curry", name: "カレーコロッケ", price: 170,
-      desc: "スパイスがふわっと香る、少し大人の味。", c1: "#f0b03d", c2: "#b8621a" },
+      desc: "スパイスがふわっと香る、少し大人の味。" },
     { id: "crab", name: "カニクリームコロッケ", price: 240,
-      desc: "とろっとしたクリーム。やけどに気をつけて。", c1: "#f8d48c", c2: "#cf8434" },
-    { id: "kinoko", name: "きのこクリームコロッケ", price: 230,
-      desc: "冬だけの味。3種のきのこを使っています。", c1: "#f4c27a", c2: "#b86a26", tag: "冬季" }
+      desc: "とろっとしたクリーム。やけどに気をつけて。" }
   ];
+  // 季節の1品：トップの背景と同じ月の区切りで入れかわる
+  var SEASONAL = {
+    spring: { id: "shinjaga", name: "新じゃがコロッケ", price: 170,
+      desc: "皮のうすい新じゃがを、皮ごとつぶしました。春のみずみずしい味。" },
+    summer: { id: "corn", name: "とうもろこしコロッケ", price: 170,
+      desc: "甘いとうもろこしが、ぷちぷちはじけます。" },
+    autumn: { id: "kabocha", name: "かぼちゃコロッケ", price: 170,
+      desc: "やさしい甘さ。小さなお子さまにも。" },
+    winter: { id: "kinoko", name: "きのこクリームコロッケ", price: 230,
+      desc: "冬だけの味。3種のきのこを使っています。" }
+  };
+  var SEASONS = {
+    spring: { id: "spring", label: "春", months: "3〜5月", endMonth: 5 },
+    summer: { id: "summer", label: "夏", months: "6〜8月", endMonth: 8 },
+    autumn: { id: "autumn", label: "秋", months: "9〜11月", endMonth: 11 },
+    winter: { id: "winter", label: "冬", months: "12〜2月", endMonth: 2 }
+  };
+  Object.keys(SEASONAL).forEach(function (k) { SEASONAL[k].season = k; });
+
+  // 月（1〜12）から季節を決める：3〜5月 春、6〜8月 夏、9〜11月 秋、12〜2月 冬
+  function pickSeason(month) {
+    if (month >= 3 && month <= 5) return SEASONS.spring;
+    if (month >= 6 && month <= 8) return SEASONS.summer;
+    if (month >= 9 && month <= 11) return SEASONS.autumn;
+    return SEASONS.winter;
+  }
+
+  // 今日の日付（日本時間）
+  function todayJST() {
+    var t = new Date(Date.now() + 9 * 60 * 60 * 1000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  // アドレスの ?date=2027-04-01 を読む（正しい日付のときだけ使う。確認用）
+  function dateFromQuery() {
+    var v = new URLSearchParams(location.search).get("date");
+    if (v === null) return { has: false };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v.trim());
+    if (m) {
+      var y = +m[1], mo = +m[2], d = +m[3];
+      var check = new Date(Date.UTC(y, mo - 1, d));
+      if (check.getUTCMonth() === mo - 1 && check.getUTCDate() === d) {
+        return { has: true, ok: true, y: y, m: mo, d: d, text: v.trim() };
+      }
+    }
+    return { has: true, ok: false, text: v };
+  }
+  // 表示に使う「今日」：?date= が正しければその日、なければ本当の今日
+  function currentDay() {
+    var q = dateFromQuery();
+    return q.ok ? q : todayJST();
+  }
+
+  // その月に出すメニュー（定番4品＋季節の1品）
+  function menuFor(month) {
+    return REGULAR.concat([SEASONAL[pickSeason(month).id]]);
+  }
+  // 全部の品（前の予約の表示などに使う）
+  var MENU = REGULAR.concat([SEASONAL.spring, SEASONAL.summer, SEASONAL.autumn, SEASONAL.winter]);
 
   var POINTS_FOR_FREE = 10; // 10ポイントでコロッケ1個無料
 
@@ -185,6 +240,14 @@
     SHOP: SHOP,
     FRY_TIMES: FRY_TIMES,
     MENU: MENU,
+    REGULAR: REGULAR,
+    SEASONAL: SEASONAL,
+    SEASONS: SEASONS,
+    pickSeason: pickSeason,
+    todayJST: todayJST,
+    dateFromQuery: dateFromQuery,
+    currentDay: currentDay,
+    menuFor: menuFor,
     POINTS_FOR_FREE: POINTS_FOR_FREE,
     KEYS: KEYS,
     load: load,

@@ -252,32 +252,11 @@
   }
 
   // 日本時間の今日（端末の時刻設定が海外でも、日本の日付にする）
-  function pickSeason(month) {
-    if (month >= 3 && month <= 5) return { id: "spring", label: "春" };
-    if (month >= 6 && month <= 8) return { id: "summer", label: "夏" };
-    if (month >= 9 && month <= 11) return { id: "autumn", label: "秋" };
-    return { id: "winter", label: "冬" };
-  }
-
-  function todayJST() {
-    var t = new Date(Date.now() + 9 * 60 * 60 * 1000);
-    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
-  }
-
-  // ?date=2027-04-01 を読む（正しい日付のときだけ使う）
-  function dateFromQuery() {
-    var v = new URLSearchParams(location.search).get("date");
-    if (v === null) return { has: false };
-    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v.trim());
-    if (m) {
-      var y = +m[1], mo = +m[2], d = +m[3];
-      var check = new Date(Date.UTC(y, mo - 1, d));
-      if (check.getUTCMonth() === mo - 1 && check.getUTCDate() === d) {
-        return { has: true, ok: true, y: y, m: mo, d: d, text: v.trim() };
-      }
-    }
-    return { has: true, ok: false, text: v };
-  }
+  // 季節と日付の決め方は js/common.js にまとめてある（メニューの季節の1品と同じ）
+  var H = window.Hokuhoku;
+  var pickSeason = H.pickSeason;
+  var dateFromQuery = H.dateFromQuery;
+  var todayJST = H.todayJST;
 
   function render() {
     var g = document.getElementById("sign-deco");
