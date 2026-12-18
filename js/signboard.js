@@ -252,6 +252,13 @@
   }
 
   // 日本時間の今日（端末の時刻設定が海外でも、日本の日付にする）
+  function pickSeason(month) {
+    if (month >= 3 && month <= 5) return { id: "spring", label: "春" };
+    if (month >= 6 && month <= 8) return { id: "summer", label: "夏" };
+    if (month >= 9 && month <= 11) return { id: "autumn", label: "秋" };
+    return { id: "winter", label: "冬" };
+  }
+
   function todayJST() {
     var t = new Date(Date.now() + 9 * 60 * 60 * 1000);
     return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
@@ -280,6 +287,14 @@
     var id = pickTheme(day.m, day.d);
     var theme = THEMES[id];
 
+    // トップの背景の写真も季節で切りかえる（3〜5月 春、6〜8月 夏、9〜11月 秋、12〜2月 冬）
+    var season = pickSeason(day.m);
+    var hero = document.querySelector(".top-hero");
+    if (hero) {
+      hero.classList.remove("season-spring", "season-summer", "season-autumn", "season-winter");
+      hero.classList.add("season-" + season.id);
+    }
+
     g.innerHTML = theme.items.map(function (it) {
       var p = typeof it.at === "string" ? SLOT[it.at] : it.at;
       return '<g class="deco deco--' + it.k + '" transform="translate(' + p[0] + "," + p[1] + ") rotate(" + (it.r || 0) + ") scale(" + (1.3 * (it.s || 1)).toFixed(2) + ')">' +
@@ -294,7 +309,7 @@
     if (note && q.has) {
       note.hidden = false;
       note.textContent = q.ok
-        ? "確認用の表示：" + day.y + "年" + day.m + "月" + day.d + "日の飾り（" + theme.label + "）"
+        ? "確認用の表示：" + day.y + "年" + day.m + "月" + day.d + "日の飾り（" + theme.label + "）・背景（" + season.label + "）"
         : "?date= の形がちがうので、今日の飾りを出しています（例：?date=2027-04-01）";
     }
   }

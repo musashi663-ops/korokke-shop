@@ -638,14 +638,23 @@ select[aria-invalid="true"] {
 /* トップだけ：ヘッダーと看板の後ろを、ひと続きの田んぼの写真にする（写真：ぱくたそ） */
 .top-hero {
   background-color: #cfe3f2; /* 写真が読みこまれるまでの空の色 */
-  background-image:
-    /* 字が読みやすいように、空のあたりに薄い白を重ねる */
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%),
-    url("../images/tanbotohatake_TP_V.jpg");
-  background-size: cover;
-  /* 横はまん中、たては上寄り：上に空（ヘッダーと看板の場所）、下に山と田んぼ */
+  /* 写真は季節で切りかえる（js/signboard.js が season-〇〇 を付ける） */
+  background-size: auto max(182%, 56.25vw); /* 写真を大きめに映して、上の空〜山〜田んぼを見せる */
   background-position: center top;
   background-repeat: no-repeat;
+}
+/* 字が読みやすいように、空のあたりに薄い白を重ねる */
+.top-hero.season-spring {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/spring.webp");
+}
+.top-hero.season-summer {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/summer.webp");
+}
+.top-hero.season-autumn {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/autumn.webp");
+}
+.top-hero.season-winter {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/winter.webp");
 }
 
 /* 写真の上にのせるヘッダー（茶色い帯をなくす） */
@@ -727,31 +736,20 @@ select[aria-invalid="true"] {
 .signboard__check[hidden] { display: none; }
 
 /* 広い画面：写真の欄を少し高くして、山と田んぼが切れないように下寄りを見せる */
-/* 写真の見せ方：看板が空の中に入り、その下に山と田んぼが見えるように、画面の幅で調整する */
-/* 幅999pxまで：写真を少し大きくして上寄せ（空を広く使う）。高さは中身（ヘッダー＋看板）から決める */
+/* 写真の見せ方：看板が空の中に入り、その下に山と田んぼが見えるように、高さを決める */
+/* 幅999pxまで：高さは中身（ヘッダー＋看板）から決める */
 @media (max-width: 999px) {
   .top-hero {
     --hdr: 126px; /* ヘッダーの高さ（ボタンが1行のとき） */
-    background-size: auto max(128%, 75vw);
-    background-position: center top;
-    min-height: calc((var(--hdr) + 12px + min(36vw, 230px)) * 1.5);
+    min-height: calc((var(--hdr) + 12px + min(36vw, 230px)) * 1.9);
   }
 }
 @media (max-width: 559px) {
   .top-hero { --hdr: 177px; } /* ボタンが2行になるとき */
 }
-/* 幅1000px以上：写真の欄を高くして、幅が広いほど写真の下寄りを見せる */
+/* 幅1000px以上 */
 @media (min-width: 1000px) {
-  .top-hero {
-    min-height: min(50vw, 880px);
-    background-position: center 15%;
-  }
-}
-@media (min-width: 1300px) {
-  .top-hero { background-position: center 40%; }
-}
-@media (min-width: 1700px) {
-  .top-hero { background-position: center 58%; }
+  .top-hero { min-height: clamp(700px, 50vw, 880px); }
 }
 
 /* ---------- トップ：上の4つのボタン（ナビ）をスクロールしてもついてくるように ---------- */
