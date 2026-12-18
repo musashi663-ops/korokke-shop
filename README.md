@@ -54,9 +54,6 @@
   - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
   - もとの写真のページ: https://www.pakutaso.com/en/20221211355post-44304.html （撮影: Yukillow）
   - 確認用: アドレスの後ろに `?date=2027-04-10` のように付けると、その日の季節の背景で表示します（看板の飾りと同じしくみ。例: `?date=2027-08-01`、`?date=2027-10-10`、`?date=2027-02-10`）。
-- トップの「孫たちの『いつか』から生まれたお店」の枠のコロッケの写真: `images/taifu-korokke0I9A0011_TP_V_edited.jpg`
-  - 出典: [ぱくたそ（www.pakutaso.com）](https://www.pakutaso.com/)
-  - 写真のページ: https://www.pakutaso.com/20160817235post-8738.html （撮影: susi-paku）
 - ぱくたその利用規約にそって、サイトのフッター（一番下）にもクレジットとリンクを入れています。
 
 ## 手元で見るには
