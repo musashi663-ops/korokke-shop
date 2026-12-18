@@ -210,10 +210,12 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   display: grid;
   gap: 1.1rem;
 }
-.hero h1 { margin-top: 0; font-size: 1.45rem; }
+.hero h1 { margin-top: 0; font-size: min(1.45rem, 6.4vw); } /* せまい画面でも「孫たちの「いつか」から」が1行に入る大きさ */
 .hero p { margin: 0; line-height: 1.95; }
 /* 言葉の切れ目で改行する（対応していないブラウザでは今までどおり） */
 .hero h1, .hero p { word-break: auto-phrase; }
+/* まとまり（.nb）の中では折り返さない。長すぎるときだけ、中の小さなまとまりの区切りで折り返す */
+.hero .nb { display: inline-block; }
 /* 台所の絵：角を丸め、白いふちと少しの傾きで、あたたかい雰囲気に */
 .hero__photo {
   margin: 0;
@@ -673,7 +675,7 @@ select[aria-invalid="true"] {
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
-  .hero h1 { font-size: 1.7rem; }
+  .hero h1 { font-size: clamp(1.35rem, 2.5vw, 1.7rem); }
   .hero { grid-template-columns: 1fr 1.1fr; align-items: center; gap: 1.75rem; } /* 文章の横に絵 */
   .hero__photo { order: 0; transform: rotate(1.5deg); }
   .narrow { max-width: 620px; margin-left: auto; margin-right: auto; }
