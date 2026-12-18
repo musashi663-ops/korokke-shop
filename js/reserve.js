@@ -10,7 +10,7 @@
   // 今日（アドレスに ?date=2027-04-10 のように付けると、その日として試せる。確認用）
   var DAY = H.currentDay();
   var SEASON = H.pickSeason(DAY.m);
-  // 選べる品：定番4品と、今の季節の1品
+  // 選べる品：定番5品と、今の季節の1品
   var menu = H.menuFor(DAY.m);
 
   var form, alertBox, dateInput, timeSelect, nameInput, telInput, cardInput;
@@ -27,7 +27,7 @@
         '<span class="qty-item__name" id="nm-' + item.id + '">' +
         (item.season ? '<span class="qty-item__kind">季節の1品・' + SEASON.label + "（" + SEASON.months + "）だけ</span>" : "") +
         H.escapeHTML(item.name) +
-        '<span class="qty-item__price">' + H.yen(item.price) + "</span></span>" +
+        '<span class="qty-item__price">' + (item.unit ? item.unit + " " : "") + H.yen(item.price) + "</span></span>" +
         '<span class="stepper" role="group" aria-labelledby="nm-' + item.id + '">' +
         '<button type="button" data-id="' + item.id + '" data-step="-1" aria-label="' + H.escapeHTML(item.name) + 'を1個へらす" disabled>－</button>' +
         '<output id="q-' + item.id + '" aria-live="polite">0</output>' +
@@ -229,7 +229,7 @@
 
   function buildPending() {
     var items = menu.filter(function (m) { return qty[m.id] > 0; }).map(function (m) {
-      return { id: m.id, name: m.name, price: m.price, qty: qty[m.id] };
+      return { id: m.id, name: m.name, price: m.price, qty: qty[m.id], counter: m.counter || "個" };
     });
     var cardNo = cardInput.value.trim() ? H.normalizeCardNo(cardInput.value) : "";
     return {
@@ -249,11 +249,11 @@
     var d = H.parseDateValue(p.date);
     var e = H.escapeHTML;
     var itemsHtml = "<ul>" + p.items.map(function (i) {
-      return "<li>" + e(i.name) + " × " + i.qty + "個（" + H.yen(i.price * i.qty) + "）</li>";
+      return "<li>" + e(i.name) + " × " + i.qty + e(i.counter || "個") + "（" + H.yen(i.price * i.qty) + "）</li>";
     }).join("") + "</ul>";
     document.getElementById("confirm-list").innerHTML =
       "<div><dt>商品</dt><dd>" + itemsHtml + "</dd></div>" +
-      "<div><dt>合計</dt><dd><strong>" + p.count + "個　" + H.yen(p.total) + "</strong><br><small>お支払いは受け取りのときです</small></dd></div>" +
+      "<div><dt>合計</dt><dd><strong>" + p.count + "点　" + H.yen(p.total) + "</strong><br><small>お支払いは受け取りのときです</small></dd></div>" +
       "<div><dt>受け取り</dt><dd>" + H.formatDateJa(d) + " " + e(p.time) + "</dd></div>" +
       "<div><dt>お名前</dt><dd>" + e(p.name) + "</dd></div>" +
       "<div><dt>電話番号</dt><dd>" + (p.tel ? e(p.tel) : "（なし）") + "</dd></div>" +
@@ -341,7 +341,7 @@
     var qs = new URLSearchParams(location.search);
     if (qs.get("card")) cardInput.value = H.normalizeCardNo(qs.get("card"));
 
-    // トップのメニューの「これを取り置き」から来たときは、その品を1個選んでおく
+    // アドレスに ?item=kabocha のように付けて来たときは、その品を1個選んでおく
     var notice = document.getElementById("items-notice");
     var notes = [];
     if (DAY.has) notes.push("確認用の表示：" + DAY.y + "年" + DAY.m + "月" + DAY.d + "日として表示しています。");
@@ -350,7 +350,7 @@
       qty[wanted] = 1;
       updateItem(wanted);
       updateTotal();
-      notes.push(H.findMenu(wanted).name + "を1個選んであります。個数は「＋」「－」で変えられます。");
+      notes.push(H.findMenu(wanted).name + "を1" + (H.findMenu(wanted).counter || "個") + "選んであります。個数は「＋」「－」で変えられます。");
     } else if (wanted && H.findMenu(wanted)) {
       var it = H.findMenu(wanted);
       var ss = H.SEASONS[it.season];

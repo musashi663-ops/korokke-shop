@@ -82,12 +82,7 @@
     }
   }
 
-  // ---- メニューの絵：黒板と同じチョークの線で描いた小さなコロッケ ----
-  // コロッケ（卵色）は全部同じ。右上の小さな絵（白）で中身がわかるようにする
-  var CROQUETTE =
-    '<path class="ck-egg" d="M13,38 C11,26 26,17 44,17 C62,17 77,25 76,38 C75,50 60,55 43,54 C26,53 14,48 13,38 Z"/>' +
-    '<path class="ck-egg" d="M22,31 C26,25 33,22 40,21.5"/>' +
-    '<path class="ck-dot" d="M30,40 l2,1 M40,33 l1.5,-1.5 M50,42 l2,0.5 M58,34 l1,1.8 M36,47 l2,-0.5 M47,26 l1.6,1 M62,44 l1.4,-1.4 M24,42 l1.2,1.6"/>';
+  // ---- メニューの絵：黒板と同じチョークの線で描いた、中身の小さな絵 ----
   var ACCENT = {
     // じゃがいも（芽の点つき）
     danshaku: '<path d="M73,15 C76,7 91,6 94,14 C97,22 87,28 79,26 C73,24 71,20 73,15 Z"/><path class="ck-dot" d="M80,14 l1,1 M88,19 l1,1 M85,11 l1,1"/>',
@@ -95,8 +90,10 @@
     gyu: '<path d="M73,21 C71,13 80,9 87,12 C93,15 92,24 85,27 C79,29 74,26 73,21 Z"/><path d="M78,17 C80,15 83,14 85,15"/><path d="M87,13 L92,7"/><path d="M91,8 C89,5 91,2 93,3 C94,1 97,2 96,5 C99,5 99,8 96,9 C95,11 92,10 92,8"/>',
     // ふわっと立つ湯気（スパイスの香り）
     curry: '<path d="M76,26 C72,22 80,19 76,14 C73,10 79,8 77,4"/><path d="M85,26 C81,22 89,19 85,14 C82,10 88,8 86,4"/><path d="M94,26 C90,22 98,19 94,14"/>',
-    // カニのはさみ
-    crab: '<path d="M75,27 C70,19 74,8 85,7 C92,6 96,10 95,14 L87,14 C85,17 89,20 95,19 C94,25 84,29 75,27 Z"/><path class="ck-dot" d="M78,22 l1,1 M82,25 l1,0"/>',
+    // カニ1匹（はさみ2つ、足、目）
+    crab: '<path d="M74,20 C74,14 94,14 94,20 C94,25.5 74,25.5 74,20 Z"/><path d="M81,15 L80,11 M87,15 L88,11"/><path class="ck-dot" d="M80,10 l0.5,0.5 M88,10 l0.5,0.5"/><path d="M75,17 C71,14 70,9 73,6.5 L75.5,10 L76.5,6.5 C79,9 78,14 75,17"/><path d="M93,17 C97,14 98,9 95,6.5 L92.5,10 L91.5,6.5 C89,9 90,14 93,17"/><path d="M74,21.5 L69,23 M75,23.5 L70,27 M78,25 L74,29 M94,21.5 L99,23 M93,23.5 L98,27 M90,25 L94,29"/>',
+    // エビ1匹（くるんと曲がった体、ふし、しっぽ、ひげ）
+    ebi: '<path d="M78,7 C89,5 98,13 94,22 C91,28 85,29 81,26"/><path d="M80,13 C86,12 90,16 88,21 C87,23 85,24 83,23"/><path d="M78,7 C75,9 76,12 80,13"/><path d="M88,7.5 L86,12.5 M93.5,11.5 L89,16 M95.5,18 L89.5,19.5 M92.5,24.5 L87.5,22.5"/><path d="M82,24.5 L76,27 L78,31.5 Z"/><path d="M77,8.5 C73,6 69,7 66,10 M77.5,10 C74,10 71,13 69,16"/><path class="ck-dot" d="M80,9 l0.5,0.5"/>',
     // 新じゃが（小さなじゃがいもと、芽の葉っぱ）
     shinjaga: '<path d="M74,19 C76,12 88,11 90,18 C92,25 84,29 78,27 C74,26 73,23 74,19 Z"/><path d="M84,12 C84,8 86,5 88,4"/><path d="M88,4 C92,2 96,4 96,7 C93,9 90,8 88,4 Z"/><path d="M86,7 C83,4 79,5 79,8 C82,10 85,9 86,7 Z"/>',
     // とうもろこし
@@ -107,17 +104,14 @@
     kinoko: '<path d="M71,18 C71,7 97,7 97,18 Z"/><path d="M80,18 L79,27 C83,28.5 86,28.5 89,27 L88,18"/><path class="ck-dot" d="M78,12 l1.5,0.5 M88,11 l1.5,0 M84,15 l1,1"/>'
   };
   function chalkArt(id) {
-    return '<svg class="menu-art" viewBox="0 0 100 60" aria-hidden="true" focusable="false">' +
-      '<g class="ck-white" transform="translate(-21 0) scale(1.2)">' + (ACCENT[id] || "") + "</g>" + '<g transform="translate(-9 2)">' + CROQUETTE + "</g>" + "</svg>";
+    return '<svg class="menu-art" viewBox="64 0 36 32" aria-hidden="true" focusable="false">' +
+      '<g class="ck-white">' + (ACCENT[id] || "") + "</g></svg>";
   }
 
   function renderMenu() {
     var ul = document.getElementById("menu-list");
     var day = H.currentDay();
     var season = H.pickSeason(day.m);
-    var q = H.dateFromQuery();
-    // ?date= で確かめているときは、予約ページにも同じ日付を引きつぐ
-    var dateParam = q.ok ? "&date=" + encodeURIComponent(q.text) : "";
     ul.innerHTML = H.menuFor(day.m).map(function (item) {
       var isSeason = !!item.season;
       var kind = isSeason
@@ -127,10 +121,8 @@
         '<span class="menu-card__art">' + chalkArt(item.id) + "</span>" +
         '<div class="menu-card__body">' + kind +
         "<h3>" + H.escapeHTML(item.name) + "</h3>" +
-        '<p class="menu-card__price">' + H.yen(item.price) + "</p>" +
+        '<p class="menu-card__price">' + (item.unit ? item.unit + " " : "") + H.yen(item.price) + "</p>" +
         '<p class="menu-card__desc">' + H.escapeHTML(item.desc) + "</p>" +
-        '<a class="btn btn--small" href="reserve.html?item=' + encodeURIComponent(item.id) + dateParam + '">' +
-        'これを取り置き<span class="visually-hidden">（' + H.escapeHTML(item.name) + "）</span></a>" +
         "</div></li>";
     }).join("");
   }

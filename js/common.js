@@ -21,7 +21,7 @@
   var FRY_TIMES = ["10:00", "12:00", "14:00", "16:00", "18:00"]; // 2時間おき
 
   // ---- メニュー ----
-  // 定番：いつでもある4品
+  // 定番：いつでもある5品
   var REGULAR = [
     { id: "danshaku", name: "男爵いものほくほくコロッケ", price: 150,
       desc: "いちばん人気。じゃがいもと玉ねぎだけの、まっすぐな味。" },
@@ -30,7 +30,9 @@
     { id: "curry", name: "カレーコロッケ", price: 170,
       desc: "スパイスがふわっと香る、少し大人の味。" },
     { id: "crab", name: "カニクリームコロッケ", price: 240,
-      desc: "とろっとしたクリーム。やけどに気をつけて。" }
+      desc: "とろっとしたクリーム。やけどに気をつけて。" },
+    { id: "ebi", name: "エビフライ", price: 200, unit: "1本", counter: "本",
+      desc: "ぷりっとしたエビを、さくさくの衣で。" }
   ];
   // 季節の1品：トップの背景と同じ月の区切りで入れかわる
   var SEASONAL = {
@@ -84,7 +86,7 @@
     return q.ok ? q : todayJST();
   }
 
-  // その月に出すメニュー（定番4品＋季節の1品）
+  // その月に出すメニュー（定番5品＋季節の1品）
   function menuFor(month) {
     return REGULAR.concat([SEASONAL[pickSeason(month).id]]);
   }

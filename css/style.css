@@ -283,26 +283,30 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   border: 2px solid var(--golden);
 }
 .menu-card__art {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 64px;
+  height: 54px;
   border-radius: 8px;
   background: #33302c; /* 黒板と同じ墨色 */
   box-shadow: inset 0 0 0 2px #2a2724;
-  padding: 0.2rem 0.35rem;
 }
-.menu-card--season .menu-card__art { flex: 0 0 38%; max-width: 200px; }
+.menu-card--season .menu-card__art { align-self: center; width: 80px; height: 66px; flex: none; }
 .menu-art {
   display: block;
-  width: 100%;
-  height: auto;
-  max-height: 84px;
+  width: 44px;
+  height: 40px;
   filter: url(#chalk-rough); /* 黒板と同じかすれ */
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  overflow: visible;
 }
-.menu-art .ck-egg { stroke: #f3c36a; stroke-width: 3.4; }
-.menu-art .ck-white path { stroke: #eeeae0; stroke-width: 2.8; }
-.menu-art .ck-dot { stroke: #eeeae0; stroke-width: 3; }
+.menu-card--season .menu-art { width: 54px; height: 48px; }
+.menu-art .ck-white path { stroke: #eeeae0; stroke-width: 1.9; }
+.menu-art .ck-white .ck-dot { stroke: #eeeae0; stroke-width: 2.4; }
 .menu-card__body { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
 .menu-card__kind {
   margin: 0;
@@ -318,17 +322,7 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
 .menu-card--season .menu-card__kind { background: var(--golden); color: var(--ink); }
 .menu-card h3 { margin: 0; font-size: 0.95rem; line-height: 1.4; word-break: auto-phrase; }
 .menu-card__price { margin: 0; font-weight: 800; color: var(--ink); }
-.menu-card__desc { margin: 0; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; flex: 1; }
-.menu-card .btn--small {
-  white-space: nowrap;
-  min-height: 40px;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.85rem;
-  margin-top: 0.3rem;
-  align-self: stretch;
-}
-.menu-card--season .btn--small { align-self: flex-start; padding: 0.3rem 1.1rem; }
-
+.menu-card__desc { margin: 0; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; }
 /* QR */
 .qr-box {
   display: grid;
