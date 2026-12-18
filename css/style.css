@@ -214,10 +214,10 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
 .hero p { margin: 0; line-height: 1.95; }
 /* 言葉の切れ目で改行する（対応していないブラウザでは今までどおり） */
 .hero h1, .hero p { word-break: auto-phrase; }
-/* コロッケの写真：角を丸め、白いふちと少しの傾きで、あたたかい雰囲気に */
+/* 台所の絵：角を丸め、白いふちと少しの傾きで、あたたかい雰囲気に */
 .hero__photo {
   margin: 0;
-  order: -1; /* スマホでは写真を上に */
+  order: -1; /* スマホでは絵を文章の上に */
   padding: 6px;
   background: #fffdf8;
   border-radius: 18px;
@@ -227,9 +227,7 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
 .hero__photo img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  height: auto; /* 横長の絵を切らずにそのまま見せる */
   border-radius: 13px;
 }
 
@@ -676,7 +674,7 @@ select[aria-invalid="true"] {
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
   .hero h1 { font-size: 1.7rem; }
-  .hero { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 1.75rem; }
+  .hero { grid-template-columns: 1fr 1.1fr; align-items: center; gap: 1.75rem; } /* 文章の横に絵 */
   .hero__photo { order: 0; transform: rotate(1.5deg); }
   .narrow { max-width: 620px; margin-left: auto; margin-right: auto; }
   .sticky-bar { border-radius: 14px 14px 0 0; margin-left: 0; margin-right: 0; }
