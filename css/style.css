@@ -637,24 +637,46 @@ select[aria-invalid="true"] {
 /* ---------- トップの木の看板 ---------- */
 /* トップだけ：ヘッダーと看板の後ろを、ひと続きの田んぼの写真にする（写真：ぱくたそ） */
 .top-hero {
-  background-color: #cfe3f2; /* 写真が読みこまれるまでの空の色 */
   /* 写真は季節で切りかえる（js/signboard.js が season-〇〇 を付ける） */
-  background-size: auto max(182%, 56.25vw); /* 写真を大きめに映して、上の空〜山〜田んぼを見せる */
-  background-position: center top;
+  /* 写真は空・山・田んぼが全部見える大きさで、下にそろえて置く。
+     写真より上は、写真の空と同じ色でつなげる（境目はぼかす） */
+  --hdr: 126px;                       /* ヘッダーの高さ（ボタンが1行のとき） */
+  --img-h: max(56.25vw, 440px);       /* 写真の高さ（横いっぱい、スマホでは440px） */
+  --board-bottom: calc(var(--hdr) + 12px + min(36vw, 230px)); /* 看板の下のはしの目安 */
+  /* 看板の下に、写真の山（写真の上から約31%より下）が来るようにする */
+  min-height: calc(var(--board-bottom) + 16px + var(--img-h) * 0.69);
+  background-color: #cfe3f2; /* 写真が読みこまれるまでの空の色 */
+  background-size: auto, auto, auto var(--img-h);
+  background-position: 0 0, 0 0, center bottom;
   background-repeat: no-repeat;
 }
-/* 字が読みやすいように、空のあたりに薄い白を重ねる */
 .top-hero.season-spring {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/spring.webp");
+  background-color: #78aadd; /* 写真のいちばん上の空の色 */
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(to bottom, #78aadd calc(100% - var(--img-h)), rgba(255, 255, 255, 0) calc(100% - var(--img-h) + 90px)),
+    url("../images/spring.webp");
 }
 .top-hero.season-summer {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/summer.webp");
+  background-color: #0366b0; /* 写真のいちばん上の空の色 */
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(to bottom, #0366b0 calc(100% - var(--img-h)), rgba(255, 255, 255, 0) calc(100% - var(--img-h) + 90px)),
+    url("../images/summer.webp");
 }
 .top-hero.season-autumn {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/autumn.webp");
+  background-color: #346faa; /* 写真のいちばん上の空の色 */
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(to bottom, #346faa calc(100% - var(--img-h)), rgba(255, 255, 255, 0) calc(100% - var(--img-h) + 90px)),
+    url("../images/autumn.webp");
 }
 .top-hero.season-winter {
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 75%), url("../images/winter.webp");
+  background-color: #639cd1; /* 写真のいちばん上の空の色 */
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(to bottom, #639cd1 calc(100% - var(--img-h)), rgba(255, 255, 255, 0) calc(100% - var(--img-h) + 90px)),
+    url("../images/winter.webp");
 }
 
 /* 写真の上にのせるヘッダー（茶色い帯をなくす） */
@@ -736,20 +758,9 @@ select[aria-invalid="true"] {
 .signboard__check[hidden] { display: none; }
 
 /* 広い画面：写真の欄を少し高くして、山と田んぼが切れないように下寄りを見せる */
-/* 写真の見せ方：看板が空の中に入り、その下に山と田んぼが見えるように、高さを決める */
-/* 幅999pxまで：高さは中身（ヘッダー＋看板）から決める */
-@media (max-width: 999px) {
-  .top-hero {
-    --hdr: 126px; /* ヘッダーの高さ（ボタンが1行のとき） */
-    min-height: calc((var(--hdr) + 12px + min(36vw, 230px)) * 1.9);
-  }
-}
+/* ボタンが2行になる幅では、ヘッダーが高くなる */
 @media (max-width: 559px) {
-  .top-hero { --hdr: 177px; } /* ボタンが2行になるとき */
-}
-/* 幅1000px以上 */
-@media (min-width: 1000px) {
-  .top-hero { min-height: clamp(700px, 50vw, 880px); }
+  .top-hero { --hdr: 177px; }
 }
 
 /* ---------- トップ：上の4つのボタン（ナビ）をスクロールしてもついてくるように ---------- */
