@@ -86,10 +86,10 @@
   var ACCENT = {
     // じゃがいも（芽の点つき）
     danshaku: '<path d="M73,15 C76,7 91,6 94,14 C97,22 87,28 79,26 C73,24 71,20 73,15 Z"/><path class="ck-dot" d="M80,14 l1,1 M88,19 l1,1 M85,11 l1,1"/>',
-    // ステーキの形の牛肉と、脂の線
-    gyu: '<path d="M73,21 C71,13 80,9 87,12 C93,15 92,24 85,27 C79,29 74,26 73,21 Z"/><path d="M78,17 C80,15 83,14 85,15"/><path d="M87,13 L92,7"/><path d="M91,8 C89,5 91,2 93,3 C94,1 97,2 96,5 C99,5 99,8 96,9 C95,11 92,10 92,8"/>',
-    // ふわっと立つ湯気（スパイスの香り）
-    curry: '<path d="M76,26 C72,22 80,19 76,14 C73,10 79,8 77,4"/><path d="M85,26 C81,22 89,19 85,14 C82,10 88,8 86,4"/><path d="M94,26 C90,22 98,19 94,14"/>',
+    // 牛（顔：つの、耳、はな、ぶち）
+    gyu: '<path d="M76,8 C73,6 72,3.5 74,1.5"/><path d="M92,8 C95,6 96,3.5 94,1.5"/><path d="M75,10 C71,9 68,10.5 67,13 C70,14.5 73,13.5 75,12.5"/><path d="M93,10 C97,9 100,10.5 101,13 C98,14.5 95,13.5 93,12.5"/><path d="M75,8 C78,5 90,5 93,8 C94,12 93,16.5 91.5,19.5 L76.5,19.5 C75,16.5 74,12 75,8 Z"/><path d="M76,19 C73.5,22 75,28.5 84,28.5 C93,28.5 94.5,22 92,19 C88,17.5 80,17.5 76,19 Z"/><path d="M83,6.5 C84.5,9.5 87.5,10.5 89.5,8"/><path class="ck-dot" d="M79.5,12.5 l0.5,0.5 M88.5,12.5 l0.5,0.5 M80.5,23.5 l0.6,0.6 M87.5,23.5 l0.6,0.6"/>',
+    // カレーライス（お皿、ごはん、ルウ、スプーン）
+    curry: '<path d="M66,21 C66,13.5 98,13.5 98,21 C98,28.5 66,28.5 66,21 Z"/><path d="M69.5,20 C68.5,9 81,7 85,15.5"/><path class="ck-egg" d="M80,17.5 C83,11 94,11 96.5,18.5 C93.5,23.5 84,24 80,17.5 Z"/><path class="ck-egg" d="M85,17.5 l1.2,0 M90,16 l1,0.6 M91,20 l1.2,0"/><path d="M91,7 L99,1"/><path d="M89.5,8.5 C87,9.5 86.5,7 88.5,6 C90.5,5 92,6.5 91,7.5 Z"/><path class="ck-dot" d="M72,16 l0.5,0.5 M75.5,12.5 l0.5,0.5 M78,15.5 l0.5,0.5 M74,19 l0.5,0.5"/>',
     // カニ1匹（はさみ2つ、足、目）
     crab: '<path d="M74,20 C74,14 94,14 94,20 C94,25.5 74,25.5 74,20 Z"/><path d="M81,15 L80,11 M87,15 L88,11"/><path class="ck-dot" d="M80,10 l0.5,0.5 M88,10 l0.5,0.5"/><path d="M75,17 C71,14 70,9 73,6.5 L75.5,10 L76.5,6.5 C79,9 78,14 75,17"/><path d="M93,17 C97,14 98,9 95,6.5 L92.5,10 L91.5,6.5 C89,9 90,14 93,17"/><path d="M74,21.5 L69,23 M75,23.5 L70,27 M78,25 L74,29 M94,21.5 L99,23 M93,23.5 L98,27 M90,25 L94,29"/>',
     // エビ1匹（くるんと曲がった体、ふし、しっぽ、ひげ）
@@ -108,24 +108,36 @@
       '<g class="ck-white">' + (ACCENT[id] || "") + "</g></svg>";
   }
 
+  function menuCard(item, cls, kind) {
+    return '<li class="menu-card' + cls + '">' +
+      '<span class="menu-card__art">' + chalkArt(item.id) + "</span>" +
+      '<div class="menu-card__body">' + kind +
+      "<h3>" + H.escapeHTML(item.name) + "</h3>" +
+      '<p class="menu-card__price">' + (item.unit ? item.unit + " " : "") + H.yen(item.price) + "</p>" +
+      '<p class="menu-card__desc">' + H.escapeHTML(item.desc) + "</p>" +
+      "</div></li>";
+  }
+
   function renderMenu() {
-    var ul = document.getElementById("menu-list");
     var day = H.currentDay();
-    var season = H.pickSeason(day.m);
-    ul.innerHTML = H.menuFor(day.m).map(function (item) {
-      var isSeason = !!item.season;
-      var kind = isSeason
-        ? '<p class="menu-card__kind">季節の1品・' + season.label + "（" + season.months + "）</p>"
-        : '<p class="menu-card__kind">定番</p>';
-      return '<li class="menu-card' + (isSeason ? " menu-card--season" : "") + '">' +
-        '<span class="menu-card__art">' + chalkArt(item.id) + "</span>" +
-        '<div class="menu-card__body">' + kind +
-        "<h3>" + H.escapeHTML(item.name) + "</h3>" +
-        '<p class="menu-card__price">' + (item.unit ? item.unit + " " : "") + H.yen(item.price) + "</p>" +
-        '<p class="menu-card__desc">' + H.escapeHTML(item.desc) + "</p>" +
-        "</div></li>";
+    var now = H.pickSeason(day.m); // いまの季節（?date= で別の日も試せる）
+    // 定番
+    document.getElementById("menu-list").innerHTML = H.REGULAR.map(function (item) {
+      return menuCard(item, "", "");
+    }).join("");
+    // 季節の品：春・夏・秋・冬の4つを並べる。いまの季節だけ卵色のふちで目立たせる
+    document.getElementById("season-list").innerHTML = ["spring", "summer", "autumn", "winter"].map(function (key) {
+      var item = H.SEASONAL[key];
+      var ss = H.SEASONS[key];
+      if (key === now.id) {
+        return menuCard(item, " menu-card--now",
+          '<p class="menu-card__kind">いまの季節<span class="menu-card__months">（' + ss.months + "）</span></p>");
+      }
+      return menuCard(item, " menu-card--off",
+        '<p class="menu-card__kind">' + ss.months + '<span class="visually-hidden">（いまは季節外です）</span></p>');
     }).join("");
   }
+
 
   document.addEventListener("DOMContentLoaded", function () {
     renderFry();
