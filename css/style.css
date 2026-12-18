@@ -265,6 +265,9 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
 }
+.menu-group { margin: 1rem 0 0.5rem; font-size: 1.05rem; }
+.menu-group:first-of-type { margin-top: 0.25rem; }
+.menu-group__note { margin: -0.3rem 0 0.6rem; font-size: 0.88rem; color: var(--ink-soft); }
 .menu-card {
   display: flex;
   flex-direction: column;
@@ -274,13 +277,14 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   border-radius: 12px;
   padding: 0.55rem;
 }
-/* 季節の1品は2マス分の横長の札にして、定番と分ける */
-.menu-card--season {
-  grid-column: span 2;
-  flex-direction: row;
-  align-items: center;
+/* 季節の品：いまの季節は卵色のふち、季節外はグレー */
+.menu-card--now {
   background: #fff6e0;
   border: 2px solid var(--golden);
+}
+.menu-card--off {
+  background: #ebe8e3;
+  border-color: #d3cec6;
 }
 .menu-card__art {
   display: flex;
@@ -293,7 +297,6 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   background: #33302c; /* 黒板と同じ墨色 */
   box-shadow: inset 0 0 0 2px #2a2724;
 }
-.menu-card--season .menu-card__art { align-self: center; width: 80px; height: 66px; flex: none; }
 .menu-art {
   display: block;
   width: 44px;
@@ -304,9 +307,9 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   stroke-linejoin: round;
   overflow: visible;
 }
-.menu-card--season .menu-art { width: 54px; height: 48px; }
 .menu-art .ck-white path { stroke: #eeeae0; stroke-width: 1.9; }
 .menu-art .ck-white .ck-dot { stroke: #eeeae0; stroke-width: 2.4; }
+.menu-art .ck-white .ck-egg { stroke: #f3c36a; } /* 黒板のもう1色（卵色） */
 .menu-card__body { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
 .menu-card__kind {
   margin: 0;
@@ -319,7 +322,9 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
   border-radius: 6px;
   padding: 0 0.45em;
 }
-.menu-card--season .menu-card__kind { background: var(--golden); color: var(--ink); }
+.menu-card--now .menu-card__kind { background: var(--golden); color: var(--ink); }
+.menu-card--off .menu-card__kind { background: #d9d4cc; color: var(--ink); }
+.menu-card__months { font-weight: 700; }
 .menu-card h3 { margin: 0; font-size: 0.95rem; line-height: 1.4; word-break: auto-phrase; }
 .menu-card__price { margin: 0; font-weight: 800; color: var(--ink); }
 .menu-card__desc { margin: 0; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; }
@@ -666,6 +671,7 @@ select[aria-invalid="true"] {
 @media (min-width: 720px) {
   main { padding-top: 1.75rem; }
   .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .menu-grid--season { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
