@@ -232,6 +232,65 @@
     else { el.textContent = ""; el.hidden = true; }
   }
 
+  // ---- 日本語の文章を、言葉のまとまりごとに折り返す ----
+  // ブラウザによっては「ソー／スなし」「〜ま／す。」のように1〜2文字だけ次の行にこぼれるので、
+  // Intl.Segmenter で単語に分け、ひらがなの短い語（助詞など）や1文字の語を前の語にくっつけて、
+  // まとまりを <span class="ph">（中では折り返さない）で囲む。最後のまとまりも3文字以上にする。
+  var SKIP = "svg, code, .nb, .ph, .visually-hidden, .url-text, script, style";
+  var AUTO_PHRASE = !!(window.CSS && CSS.supports && CSS.supports("word-break", "auto-phrase"));
+  function phraseWrap(root) {
+    if (!root || !window.Intl || !Intl.Segmenter) return; // 使えないブラウザでは何もしない
+    var seg = new Intl.Segmenter("ja", { granularity: "word" });
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) {
+      var t = walker.currentNode;
+      if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(t.data)) continue; // 日本語がない文字列はそのまま
+      if (t.parentElement.closest(SKIP)) continue;
+      nodes.push(t);
+    }
+    nodes.forEach(function (t) {
+      var chunks = [];
+      Array.from(seg.segment(t.data)).forEach(function (s) {
+        var w = s.segment;
+        var last = chunks.length ? chunks[chunks.length - 1] : null;
+        var ok = last !== null && !/^\s+$/.test(w) && !/\s$/.test(last);
+        // 句読点・閉じかっこは行の頭に来ないよう、長さにかかわらず前にくっつける
+        var prefix = /^[新小大真お]$/;
+        if (ok && prefix.test(last)) { chunks[chunks.length - 1] += w; return; } // 「新」+「じゃが」など、前につく1文字
+        var attach = ok && !prefix.test(w) && (/^[、。，．！？」』）)・〜ー]/.test(w) || (
+          (!s.isWordLike || /^[\u3041-\u309f]{1,3}$/.test(w) || w.length === 1) && (last + w).length <= 7));
+        // 「（」「「」などの開きかっこは、次の語の前にくっつける
+        if (last !== null && /^[（「『(]+$/.test(last)) attach = true;
+        if (attach) chunks[chunks.length - 1] += w;
+        else chunks.push(w);
+      });
+      // 最後のまとまりが2文字以下なら、前のまとまりとくっつける
+      if (chunks.length > 1 && chunks[chunks.length - 1].trim().length <= 2) {
+        var tail = chunks.pop();
+        chunks[chunks.length - 1] += tail;
+      }
+      if (chunks.length === 1 && chunks[0].trim().length > 12) return; // 長い1語はそのまま
+      // 言葉の切れ目で改行できるブラウザ（word-break: auto-phrase）では、途中はブラウザにまかせて、
+      // 最後のまとまり（4文字以上）だけを1かたまりにする
+      if (AUTO_PHRASE && chunks.length > 1) {
+        var tailText = chunks.pop();
+        while (chunks.length && tailText.trim().length < 4) tailText = chunks.pop() + tailText;
+        chunks = chunks.length ? [chunks.join(""), tailText] : [tailText];
+      }
+      // 全体を1つの span に入れる（見出しが flex のときも、1かたまりのまま並ぶように）
+      var frag = document.createElement("span");
+      chunks.forEach(function (c, i) {
+        if (/^\s+$/.test(c) || (AUTO_PHRASE && i < chunks.length - 1)) { frag.appendChild(document.createTextNode(c)); return; }
+        var span = document.createElement("span");
+        span.className = "ph";
+        span.textContent = c;
+        frag.appendChild(span);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -250,6 +309,7 @@
     dateFromQuery: dateFromQuery,
     currentDay: currentDay,
     menuFor: menuFor,
+    phraseWrap: phraseWrap,
     POINTS_FOR_FREE: POINTS_FOR_FREE,
     KEYS: KEYS,
     load: load,

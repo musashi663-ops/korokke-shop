@@ -108,11 +108,21 @@
       '<g class="ck-white">' + (ACCENT[id] || "") + "</g></svg>";
   }
 
+  // 品名を、言葉のまとまりごとに折り返す（「カニクリームコロ／ッケ」のように切れないように）
+  function phraseName(name) {
+    return name
+      .replace(/^(男爵いもの)/, "$1|")
+      .replace(/(.)(コロッケ)$/, "$1|$2")
+      .split("|")
+      .map(function (part) { return '<span class="nb">' + H.escapeHTML(part) + "</span>"; })
+      .join("");
+  }
+
   function menuCard(item, cls, kind) {
     return '<li class="menu-card' + cls + '">' +
       '<span class="menu-card__art">' + chalkArt(item.id) + "</span>" +
       '<div class="menu-card__body">' + kind +
-      "<h3>" + H.escapeHTML(item.name) + "</h3>" +
+      "<h3>" + phraseName(item.name) + "</h3>" +
       '<p class="menu-card__price">' + (item.unit ? item.unit + " " : "") + H.yen(item.price) + "</p>" +
       '<p class="menu-card__desc">' + H.escapeHTML(item.desc) + "</p>" +
       "</div></li>";
@@ -143,6 +153,8 @@
     renderFry();
     renderStatus();
     renderMenu();
+    // 物語の枠（ここだけは HTML でまとまりを決めてある）と時刻の表のほかの文章を、言葉のまとまりで折り返す
+    document.querySelectorAll("main .card, main .chalk-note").forEach(function (el) { H.phraseWrap(el); });
     H.renderQR(document.getElementById("site-qr"), H.SHOP.siteUrl,
       "このサイトのアドレス " + H.SHOP.siteUrl + " のQRコード");
     // 1分ごとに揚げたて表示を新しくする
