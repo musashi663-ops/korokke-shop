@@ -987,3 +987,150 @@ select[aria-invalid="true"] {
   .menu-card { padding: 0.5rem 0.4rem; }
   .menu-card__desc { font-size: 0.78rem; }
 }
+
+/* ---------- ポイントカードをつくる：二つ折りのカード（名刺サイズ 91mm×55mm）---------- */
+/* カードの中の大きさは、すべて「面の幅」に対する割合（cqw）で決める。
+   どの画面でも、印刷したカードを小さく・大きくしたのと同じ見た目になる */
+#card-form label .nb { display: inline-block; }
+.form-privacy { margin: 0 0 1rem; }
+/* カードをつくるページの文章も、言葉の切れ目で改行する */
+#card-form :is(label, .hint, p), .pcard-done__head p, .narrow > .lead { word-break: auto-phrase; }
+.pcard-done__head { text-align: center; }
+.pcard-done__head h2 { justify-content: center; }
+.pcard-done__no { font-size: 1.35rem; letter-spacing: 0.06em; white-space: nowrap; }
+.pcard-label { max-width: 880px; margin: 1.5rem auto 0.5rem; font-size: 1.05rem; }
+.pcard-spread {
+  max-width: 880px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* スマホ：面を上下に並べる */
+  gap: 0.9rem;
+}
+.pcard-face { margin: 0; }
+.pcard-face figcaption { text-align: center; font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.3rem; }
+.pcard {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 91 / 55;
+  overflow: hidden;
+  border-radius: 2.2cqw;
+  border: 1px solid #c9a46f;
+  color: var(--ink);
+  /* 生成りの紙。ほんのり木の色をまぜる */
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+    linear-gradient(160deg, #fbf4e6, #f1e3c8);
+  box-shadow: 0 2px 0 rgba(59, 36, 20, 0.1), 0 8px 18px rgba(59, 36, 20, 0.15);
+}
+/* 内がわの細いふち線 */
+.pcard::before {
+  content: "";
+  position: absolute;
+  inset: 2.6cqw;
+  border: 0.35cqw solid rgba(138, 90, 43, 0.35);
+  border-radius: 1.2cqw;
+  pointer-events: none;
+}
+.pcard p { margin: 0; }
+
+/* 面の中身を入れる箱。cqw は「いちばん近い .pcard の幅」を使うので、余白は .pcard ではなくこの箱に付ける */
+.pcard__in { position: absolute; inset: 0; }
+
+/* 外側の表：看板・住所・電話・アドレス */
+.pcard--front .pcard__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9cqw;
+  padding: 5cqw 5cqw 4.5cqw;
+  text-align: center;
+}
+.pcard__sign { display: block; width: 76cqw; height: auto; max-width: none; margin-bottom: 1.2cqw; }
+.pcard__sign .signboard__text { stroke-width: 7px; }
+.pcard__addr, .pcard__tel { font-size: 4.3cqw; line-height: 1.35; white-space: nowrap; font-weight: 700; }
+.pcard__url {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 2.9cqw;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+/* 外側の裏：お名前・カード番号・QRコード */
+.pcard--back .pcard__in { display: grid; grid-template-columns: minmax(0, 1fr) 30cqw; align-items: center; gap: 4cqw; padding: 6cqw 8cqw; }
+.pcard__shop {
+  position: absolute;
+  top: 6.5cqw;
+  left: 8cqw;
+  font-family: "Hachi Maru Pop", "Hiragino Maru Gothic ProN", var(--font);
+  font-size: 4cqw;
+  color: #7a4a24;
+}
+.pcard .pcard__name {
+  grid-column: 1;
+  align-self: end;
+  font-size: 6.6cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  margin-top: 6cqw;
+}
+.pcard__name small { font-size: 4.2cqw; font-weight: 700; }
+.pcard__no { grid-column: 1; align-self: start; }
+.pcard__no small { display: block; font-size: 3.2cqw; color: var(--ink-soft); font-weight: 700; }
+.pcard__no span { font-size: 8cqw; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; color: #6b2f08; }
+.pcard__qr {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  background: #fff;
+  padding: 1.6cqw;
+  border-radius: 1.4cqw;
+  border: 0.3cqw solid #d9bf94;
+}
+.pcard__qr svg { display: block; width: 100%; height: auto; }
+
+/* 内側：スタンプ 5個×2段。左右の面で同じ大きさ・同じ高さ・同じ間かく */
+.pcard__stamps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 7.5cqw;
+  left: 7cqw;
+  right: 7cqw;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: 3.9cqw;
+  row-gap: 4.2cqw;
+}
+.pcard__stamp {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.55cqw dashed #b98a55;
+  background: #fffaf0;
+  display: grid;
+  place-items: center;
+  font-family: "Hachi Maru Pop", "Hiragino Maru Gothic ProN", var(--font);
+  font-size: 4.4cqw;
+  color: #c3a079;
+}
+.pcard__stamp.is-stamped { background: #c0392b; border-style: solid; border-color: #9b2c20; color: #fff; }
+.pcard__service {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7.5cqw;
+  text-align: center;
+  font-size: 4.4cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #7a4a24;
+}
+.pcard-done__btns { max-width: 880px; margin: 1.25rem auto 0; justify-content: center; }
+
+/* 広い画面：二つ折りを開いた形で、2つの面を横に並べる（真ん中が折り目） */
+@media (min-width: 640px) {
+  .pcard-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .pcard-face:first-child .pcard { border-radius: 2.2cqw 0 0 2.2cqw; border-right: 1px dashed #b98a55; }
+  .pcard-face:last-child .pcard { border-radius: 0 2.2cqw 2.2cqw 0; border-left-color: transparent; } /* 左右の面の大きさをそろえるため、線は消して太さは残す */
+}
