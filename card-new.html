@@ -8,8 +8,14 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#7a4a24">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
+  <!-- 看板の文字：Google Fonts の Hachi Maru Pop（看板）と Yomogi（黒板）。どちらも SIL Open Font License -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Yomogi&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/vendor/qrcode.js" defer></script>
   <script src="js/common.js" defer></script>
+  <script src="js/signboard.js" defer></script>
   <script src="js/card-new.js" defer></script>
 </head>
 <body>
@@ -40,57 +46,157 @@
   <main id="main">
     <div class="narrow">
       <h1>ポイントカードをつくる</h1>
-      <p class="lead">お名前などを入れると、カード番号をお出しします。コロッケ1個につき1ポイント、10ポイントでコロッケ1個が無料です。</p>
+      <p class="lead" id="form-lead">お名前とお電話番号を入れると、その場でカードをお作りします。</p>
 
       <form id="card-form" class="card" novalidate>
         <p class="form-alert" id="form-alert" role="alert" hidden></p>
         <div class="form-group">
-          <label for="name">お名前<span class="req">必須</span></label>
-          <span class="hint" id="name-hint">例：ころも 花子</span>
-          <input type="text" id="name" name="name" autocomplete="name" maxlength="30" aria-describedby="name-hint name-error" required>
+          <label for="name">お名前（全角・<span class="nb">ニックネーム可）<span class="req">必須</span></span></label>
+          <span class="hint" id="name-hint">例：ころも 花子／はなちゃん</span>
+          <input type="text" id="name" name="name" autocomplete="nickname" maxlength="40" aria-describedby="name-hint name-error" required>
           <p class="field-error" id="name-error" hidden></p>
         </div>
         <div class="form-group">
-          <label for="kana">ふりがな<span class="opt">任意</span></label>
-          <span class="hint" id="kana-hint">ひらがなで。例：ころも はなこ</span>
-          <input type="text" id="kana" name="kana" maxlength="40" aria-describedby="kana-hint kana-error">
-          <p class="field-error" id="kana-error" hidden></p>
-        </div>
-        <div class="form-group">
-          <label for="tel">電話番号<span class="opt">任意</span></label>
-          <span class="hint" id="tel-hint">数字とハイフンのみ。例：000-0000-0000</span>
-          <input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel" maxlength="15" aria-describedby="tel-hint tel-error">
+          <label for="tel">お電話番号<span class="req">必須</span></label>
+          <span class="hint" id="tel-hint">ハイフンはあってもなくても大丈夫です。例：090-1234-5678</span>
+          <input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="numeric" maxlength="20" aria-describedby="tel-hint tel-error" required>
           <p class="field-error" id="tel-error" hidden></p>
         </div>
-        <div class="form-group">
-          <label for="birth-month">誕生月<span class="opt">任意</span></label>
-          <span class="hint" id="birth-month-hint">誕生月には、おまけのポイントがつく…という設定の見本です。</span>
-          <select id="birth-month" name="birthMonth" aria-describedby="birth-month-hint">
-            <option value="">選ばない</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="checkbox" for="agree">
-            <input type="checkbox" id="agree" name="agree" aria-describedby="agree-error" required>
-            <span>練習用の見本で、入力した内容はこのブラウザの中にだけ保存されることを理解しました<span class="req">必須</span></span>
-          </label>
-          <p class="field-error" id="agree-error" hidden></p>
-        </div>
-        <button type="submit" class="btn btn--block">カード番号を発行する</button>
+        <p class="note form-privacy">お名前とお電話番号は、ご予約の確認・ご連絡と、不正なご予約の防止に使います。</p>
+        <button type="submit" class="btn btn--block">カードをつくる</button>
       </form>
-
-      <section id="done-view" class="card" hidden aria-labelledby="done-title" style="text-align:center">
-        <div class="done-mark" aria-hidden="true">✓</div>
-        <h2 id="done-title" tabindex="-1" style="justify-content:center">カードができました</h2>
-        <p><span id="done-name"></span> さんのカード番号</p>
-        <p class="big-number" id="done-no"></p>
-        <p>はじめての登録のお礼に <strong>1ポイント</strong> つけました。</p>
-        <p class="note">この番号はメモするか、次のページのQRコードを画面に残しておいてください。</p>
-        <div class="btn-row" style="justify-content:center">
-          <a class="btn" id="go-card" href="card.html">ポイントを確認する</a>
-        </div>
-      </section>
     </div>
+
+    <section id="done-view" class="pcard-done" hidden aria-labelledby="done-title">
+      <div class="narrow pcard-done__head">
+        <h2 id="done-title" tabindex="-1">カードができました</h2>
+        <p><span id="done-name"></span> さまの<span class="ph">カード番号は</span><span class="ph"><strong class="pcard-done__no" id="done-no"></strong> です。</span></p>
+        <p class="note">カード番号は、メモをするか、この画面を残しておいてください。</p>
+      </div>
+
+      <h3 class="pcard-label">カードの外側</h3>
+      <div class="pcard-spread" role="group" aria-label="カードの外側（左が裏、右が表）">
+        <!-- 外側の裏：お名前・カード番号・サイトのQRコード -->
+        <figure class="pcard-face"><div class="pcard pcard--back"><div class="pcard__in">
+          <p class="pcard__shop">ばぁばのコロッケ屋</p>
+          <p class="pcard__name"><span id="pc-name"></span><small> さま</small></p>
+          <p class="pcard__no"><small>カード番号</small><span id="pc-no"></span></p>
+          <div class="pcard__qr" id="pc-qr"></div>
+        </div></div><figcaption>裏</figcaption></figure>
+        <!-- 外側の表：トップと同じ木の看板 -->
+        <figure class="pcard-face"><div class="pcard pcard--front"><div class="pcard__in">
+          <svg class="pcard__sign" viewBox="4 28 596 230" role="img" aria-labelledby="pcard-sign-title">
+        <title id="pcard-sign-title">木の看板「ばぁばのコロッケ屋」</title>
+        <defs>
+          <!-- 雪の結晶が空に溶けないように付ける、うすい影 -->
+          <filter id="snow-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="1.6" flood-color="#2b4a6b" flood-opacity="0.75"/>
+          </filter>
+          <!-- 木目：SVGのノイズ（feTurbulence）を横に引きのばして描く。板ごとに seed を変えて模様を変える -->
+          <filter id="grain-1" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.11" numOctaves="4" seed="7" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <filter id="grain-2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.003 0.09" numOctaves="4" seed="21" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <filter id="grain-3" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.004 0.13" numOctaves="4" seed="42" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.32  0 0 0 0 0.15  2.6 0 0 0 -1.05"/>
+          </filter>
+          <!-- 細かい木の繊維 -->
+          <filter id="fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="3" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12  1.4 0 0 0 -0.55"/>
+          </filter>
+          <!-- 板の上下のふくらみ（光の当たり方） -->
+          <linearGradient id="plank-shade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3dc" stop-opacity="0.35"/>
+            <stop offset="0.45" stop-color="#fff3dc" stop-opacity="0"/>
+            <stop offset="1" stop-color="#6b3d17" stop-opacity="0.22"/>
+          </linearGradient>
+          <radialGradient id="nail" cx="0.38" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#f4f1ec"/>
+            <stop offset="0.5" stop-color="#a7a19a"/>
+            <stop offset="1" stop-color="#4f4943"/>
+          </radialGradient>
+          <filter id="plank-shadow" x="-5%" y="-10%" width="110%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#4a2a12" flood-opacity="0.35"/>
+          </filter>
+          <!-- 板の形：端と角を欠けたようにラフにする -->
+          <clipPath id="clip-1"><path id="p1" d="M76,44 L150,41 L262,43 L371,39 L470,41 L503,38 L512,45 L520,47 L517,58 L524,66 L516,79 L522,92 L515,104 L509,111 L420,113 L300,110 L190,113 L96,111 L82,113 L73,103 L77,91 L69,80 L74,67 L68,57 L71,48 Z"/></clipPath>
+          <clipPath id="clip-2"><path id="p2" d="M30,108 L120,104 L250,107 L390,103 L520,106 L571,104 L580,111 L577,121 L586,130 L579,143 L584,156 L578,168 L582,177 L570,183 L470,180 L340,184 L210,181 L90,184 L33,181 L24,172 L29,160 L20,149 L27,137 L19,125 L25,114 Z"/></clipPath>
+          <clipPath id="clip-3"><path id="p3" d="M108,176 L200,179 L330,175 L450,178 L533,176 L541,185 L548,190 L543,203 L550,214 L544,228 L547,240 L536,246 L440,244 L320,247 L210,243 L118,246 L104,241 L100,229 L106,217 L98,206 L104,194 L99,183 Z"/></clipPath>
+        </defs>
+
+        <!-- 3枚の板（下から順に重ねる） -->
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-1)">
+            <rect x="60" y="30" width="470" height="90" fill="#e3c08b"/>
+            <rect x="60" y="30" width="470" height="90" filter="url(#grain-1)"/>
+            <rect x="60" y="30" width="470" height="90" filter="url(#fiber)"/>
+            <rect x="60" y="30" width="470" height="90" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p1" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-2)">
+            <rect x="10" y="98" width="585" height="92" fill="#e8c794"/>
+            <rect x="10" y="98" width="585" height="92" filter="url(#grain-2)"/>
+            <rect x="10" y="98" width="585" height="92" filter="url(#fiber)"/>
+            <rect x="10" y="98" width="585" height="92" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p2" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g filter="url(#plank-shadow)">
+          <g clip-path="url(#clip-3)">
+            <rect x="90" y="168" width="465" height="85" fill="#dfba82"/>
+            <rect x="90" y="168" width="465" height="85" filter="url(#grain-3)"/>
+            <rect x="90" y="168" width="465" height="85" filter="url(#fiber)"/>
+            <rect x="90" y="168" width="465" height="85" fill="url(#plank-shade)"/>
+          </g>
+          <use href="#p3" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+
+        <!-- くぎの頭（各板の両端） -->
+        <g class="nails">
+          <circle cx="92" cy="76" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="498" cy="75" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="44" cy="144" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="562" cy="142" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="122" cy="211" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+          <circle cx="526" cy="212" r="6.5" fill="url(#nail)" stroke="#3d3833" stroke-width="1"/>
+        </g>
+
+        <!-- 店名（2行）。字のまわりに薄いクリーム色のふちを付けて読みやすく -->
+        <text class="signboard__text" data-kids="1" x="300" y="94" text-anchor="middle" font-size="44">ばぁばの</text>
+        <text class="signboard__text" data-kids="2" x="300" y="170" text-anchor="middle" font-size="72">コロッケ屋</text>
+
+        
+        
+      </svg>
+          <p class="pcard__addr">架空県ころも市あげたて町1-2-3</p>
+          <p class="pcard__tel">TEL 000-0000-0000</p>
+          <p class="pcard__url">https://musashi663-ops.github.io/korokke-shop/</p>
+        </div></div><figcaption>表</figcaption></figure>
+      </div>
+
+      <h3 class="pcard-label">カードの内側</h3>
+      <div class="pcard-spread" role="group" aria-label="カードの内側（スタンプ20個）">
+        <figure class="pcard-face"><div class="pcard pcard--inside">
+          <ol class="pcard__stamps" id="stamps-left" aria-label="スタンプ 1〜10"></ol>
+        </div><figcaption>左の面</figcaption></figure>
+        <figure class="pcard-face"><div class="pcard pcard--inside">
+          <ol class="pcard__stamps" id="stamps-right" start="11" aria-label="スタンプ 11〜20"></ol>
+          <p class="pcard__service">20個たまったら、コロッケ1個サービス</p>
+        </div><figcaption>右の面</figcaption></figure>
+      </div>
+
+      <div class="btn-row pcard-done__btns">
+        <a class="btn btn--ghost" href="index.html">トップへもどる</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
