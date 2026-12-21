@@ -17,6 +17,7 @@
   --error-bg: #fdecea;
   --ok: #1f5f2c;
   --radius: 14px;
+  --page-w: 960px;         /* ページの中身の最大の幅（左右の余白1remずつをふくむ） */
   --shadow: 0 2px 0 rgba(59, 36, 20, 0.12), 0 6px 18px rgba(59, 36, 20, 0.08);
   --font: "Hiragino Maru Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
     "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
@@ -95,7 +96,7 @@ a:hover { color: var(--crust-dark); }
   border-bottom: 4px solid var(--golden);
 }
 .site-header__inner {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 0.75rem 1rem 0.5rem;
 }
@@ -151,9 +152,12 @@ a:hover { color: var(--crust-dark); }
   border-color: var(--golden);
 }
 
+/* トップだけ、中身の幅を最大1100pxまで広げる（左右の余白をふくめて1132px） */
+.page-top { --page-w: calc(1100px + 2rem); }
+
 /* ---------- 本文 ---------- */
 main {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 1.25rem 1rem 2.5rem;
 }
@@ -214,6 +218,9 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
 .hero p { margin: 0; line-height: 1.95; }
 /* 言葉の切れ目で改行する（対応していないブラウザでは今までどおり） */
 .hero h1, .hero p { word-break: auto-phrase; }
+/* トップの文章：言葉の切れ目で改行し、最後の行に1〜2文字だけ残らないようにする（対応しているブラウザだけ） */
+.page-top main :is(p, dd):not(.url-text) { word-break: auto-phrase; text-wrap: pretty; }
+.ph { display: inline-block; } /* とてもせまい画面では札の内側の余白を少しへらす */ /* js/common.js の phraseWrap が付ける、言葉のまとまり（中では折り返さない。長すぎるときだけ中で折り返す） */
 /* まとまり（.nb）の中では折り返さない。長すぎるときだけ、中の小さなまとまりの区切りで折り返す */
 .hero .nb { display: inline-block; }
 /* 台所の絵：角を丸め、白いふちと少しの傾きで、あたたかい雰囲気に */
@@ -326,6 +333,7 @@ h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
 .menu-card--off .menu-card__kind { background: #d9d4cc; color: var(--ink); }
 .menu-card__months { font-weight: 700; }
 .menu-card h3 { margin: 0; font-size: 0.95rem; line-height: 1.4; word-break: auto-phrase; }
+.menu-card h3 .nb { display: inline-block; }
 .menu-card__price { margin: 0; font-weight: 800; color: var(--ink); }
 .menu-card__desc { margin: 0; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; }
 /* QR */
@@ -663,7 +671,7 @@ select[aria-invalid="true"] {
   padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
   font-size: 0.9rem;
 }
-.site-footer__inner { max-width: 960px; margin: 0 auto; }
+.site-footer__inner { max-width: calc(var(--page-w) - 2rem); margin: 0 auto; } /* 本文の中身と左はしをそろえる */
 .site-footer p { margin: 0 0 0.4rem; }
 .site-footer a { color: #fde7b8; }
 
@@ -680,6 +688,12 @@ select[aria-invalid="true"] {
   .hero__photo { order: 0; transform: rotate(1.5deg); }
   .narrow { max-width: 620px; margin-left: auto; margin-right: auto; }
   .sticky-bar { border-radius: 14px 14px 0 0; margin-left: 0; margin-right: 0; }
+}
+
+/* 広い画面（トップの中身が最大1100pxまで広がるとき）：物語の枠にゆとりを持たせる */
+@media (min-width: 1000px) {
+  .hero { padding: 2.75rem 3rem; gap: 3rem; grid-template-columns: 1fr 1.05fr; }
+  .hero p { font-size: 1.05rem; line-height: 2.05; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -771,7 +785,7 @@ select[aria-invalid="true"] {
   --board-w: min(80vw, 512px);
 }
 .signboard__inner {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
 }
 .signboard__svg {
@@ -824,7 +838,7 @@ select[aria-invalid="true"] {
   right: 0;
   z-index: 50;
   /* ヘッダーの中身と同じ左はしにそろえる */
-  padding: 0.45rem max(1rem, calc((100% - 960px) / 2 + 1rem));
+  padding: 0.45rem max(1rem, calc((100% - var(--page-w)) / 2 + 1rem));
   transition: background-color 0.2s, box-shadow 0.2s;
 }
 .site-nav.is-stuck ul { margin: 0; padding: 0; }
@@ -966,4 +980,10 @@ select[aria-invalid="true"] {
     padding: 0 0 0 1.2rem;
     background: radial-gradient(circle, rgba(238, 234, 224, 0.6) 1.4px, transparent 1.9px) left top / 4px 12px repeat-y;
   }
+}
+
+/* とてもせまい画面（幅359pxまで）：メニューの札の余白と説明の字を少し小さくして、最後の1語がこぼれないように */
+@media (max-width: 359px) {
+  .menu-card { padding: 0.5rem 0.4rem; }
+  .menu-card__desc { font-size: 0.78rem; }
 }
