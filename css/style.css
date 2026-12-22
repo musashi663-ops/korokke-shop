@@ -18,6 +18,7 @@
   --ok: #1f5f2c;
   --radius: 14px;
   --page-w: 960px;         /* ページの中身の最大の幅（左右の余白1remずつをふくむ） */
+  --header-w: calc(1100px + 2rem); /* 上の帯の中身（店名とボタン）の最大の幅。どのページも同じ位置にそろえる（トップの中身と同じ） */
   --shadow: 0 2px 0 rgba(59, 36, 20, 0.12), 0 6px 18px rgba(59, 36, 20, 0.08);
   --font: "Hiragino Maru Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
     "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
@@ -96,7 +97,7 @@ a:hover { color: var(--crust-dark); }
   border-bottom: 4px solid var(--golden);
 }
 .site-header__inner {
-  max-width: var(--page-w);
+  max-width: var(--header-w);
   margin: 0 auto;
   padding: 0.75rem 1rem 0.5rem;
 }
@@ -852,7 +853,7 @@ select[aria-invalid="true"] {
   right: 0;
   z-index: 50;
   /* ヘッダーの中身と同じ左はしにそろえる */
-  padding: 0.45rem max(1rem, calc((100% - var(--page-w)) / 2 + 1rem));
+  padding: 0.45rem max(1rem, calc((100% - var(--header-w)) / 2 + 1rem));
   transition: background-color 0.2s, box-shadow 0.2s;
 }
 .site-nav.is-stuck ul { margin: 0; padding: 0; }
@@ -1500,3 +1501,4 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .biz-cal__swatch { display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.25em; vertical-align: -0.1em; border-radius: 3px; background: #e3cfae; border: 1px solid #c9a879; }
 .info-list .nb, .biz-cal__legend .nb { display: inline-block; } /* 「かけないでください」などを1つのまとまりで折り返す */
 .url-text__part { display: inline-block; max-width: 100%; } /* URLは「…github.io/」と「korokke-shop/」の間で折り返す */
+.mypage-rule .nb { display: inline-block; }
