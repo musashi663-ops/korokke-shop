@@ -320,82 +320,112 @@
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .replace(/[^0-9]/g, "");
   }
-  function cardNoBoxes(a, b, next) {
-    function caretEnd(el) {
+  // 1けたずつの四角：カード番号5つ（□ － □□□□）と、お電話番号の下4けた4つ
+  // root の中の [data-digit="card"]（5つ）と [data-digit="tel"]（4つ）の欄、
+  // [data-digit-del]（1つ消す）と [data-digit-clear]（全部消す）のボタンを使う
+  function digitBoxes(root) {
+    var card = [].slice.call(root.querySelectorAll('[data-digit="card"]'));
+    var tel = [].slice.call(root.querySelectorAll('[data-digit="tel"]'));
+    var all = card.concat(tel);
+    function fire() { root.dispatchEvent(new CustomEvent("digits-change", { bubbles: true })); }
+    function go(i) {
+      var el = all[Math.max(0, Math.min(all.length - 1, i))];
       el.focus();
-      try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { /* なにもしない */ }
+      try { el.select(); } catch (err) { /* なにもしない */ }
     }
-    // 「3-7284」「37284」「３－７２８４」などを、2つの欄に分けて入れる
-    function putAll(text) {
-      var d = halfDigits(text);
-      a.value = d.charAt(0);
-      b.value = d.slice(1, 5);
-      if (b.value.length === 4 && next) caretEnd(next);
-      else caretEnd(a.value ? b : a);
+    // i番目の四角から順に、数字を1つずつ入れる
+    function putFrom(i, digits) {
+      var k = i;
+      for (var j = 0; j < digits.length && k < all.length; j++, k++) all[k].value = digits.charAt(j);
+      go(k < all.length ? k : all.length - 1);
       fire();
     }
-    function fire() {
-      [a, b].forEach(function (el) { el.dispatchEvent(new CustomEvent("cardno-change", { bubbles: true })); });
-    }
-    function onA(e) {
-      if (e && e.isComposing) return; // 日本語の変換中は待つ
-      var d = halfDigits(a.value);
-      if (d.length > 1) { putAll(d + b.value); return; }
-      a.value = d;
-      if (d) caretEnd(b);
-      fire();
-    }
-    function onB(e) {
-      if (e && e.isComposing) return;
-      var d = halfDigits(b.value);
-      b.value = d.slice(0, 4);
-      if (d.length >= 4 && next && document.activeElement === b) caretEnd(next);
-      fire();
-    }
-    a.addEventListener("input", onA);
-    b.addEventListener("input", onB);
-    a.addEventListener("compositionend", function () { onA(); });
-    b.addEventListener("compositionend", function () { onB(); });
-    [a, b].forEach(function (el) {
+    all.forEach(function (el, i) {
+      function onInput(e) {
+        if (e && e.isComposing) return; // 日本語の変換中は待つ
+        var d = halfDigits(el.value);
+        if (d.length > 1) { putFrom(i, d); return; } // まとめて入ったときは、四角に分ける
+        el.value = d;
+        if (d && i < all.length - 1) go(i + 1);
+        fire();
+      }
+      el.addEventListener("input", onInput);
+      // もう数字が入っている四角で打ったときは、入れかえる（四角は1けただけ）
+      el.addEventListener("beforeinput", function (e) {
+        if (e.isComposing || e.inputType !== "insertText" || !e.data || !el.value) return;
+        var d = halfDigits(e.data);
+        e.preventDefault();
+        if (!d) return;
+        if (d.length > 1) { putFrom(i, d); return; }
+        el.value = d;
+        if (i < all.length - 1) go(i + 1);
+        fire();
+      });
+      el.addEventListener("compositionend", function () { onInput(); });
+      el.addEventListener("focus", function () { try { el.select(); } catch (err) { /* なにもしない */ } });
+      el.addEventListener("keydown", function (e) {
+        if (e.isComposing) return;
+        if (e.key === "Backspace" && el.value === "" && i > 0) { e.preventDefault(); go(i - 1); }
+        else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); go(i - 1); }
+        else if (e.key === "ArrowRight" && i < all.length - 1) { e.preventDefault(); go(i + 1); }
+      });
+      // 「3-7284」「37284」「３－７２８４」や、電話の4けたを貼ると、四角に分けて入る
       el.addEventListener("paste", function (e) {
-        var t = (e.clipboardData || window.clipboardData).getData("text");
-        if (halfDigits(t).length >= 2) { e.preventDefault(); putAll(t); }
+        var d = halfDigits((e.clipboardData || window.clipboardData).getData("text"));
+        if (!d) { e.preventDefault(); return; }
+        e.preventDefault();
+        var start = i;
+        if (i < card.length && d.length >= card.length) start = 0;                       // カード番号をまるごと
+        else if (i >= card.length && d.length >= tel.length) { start = card.length; d = d.slice(-tel.length); } // 電話は最後の4けた
+        putFrom(start, d);
       });
     });
-    // 空の欄で消すキー（Backspace）を押すと、前の欄へもどる
-    function back(from, to) {
-      from.addEventListener("keydown", function (e) {
-        if (e.key === "Backspace" && from.value === "" && !e.isComposing) { e.preventDefault(); caretEnd(to); }
-      });
-    }
-    back(b, a);
-    if (next) back(next, b);
+    var del = root.querySelector("[data-digit-del]");
+    var clr = root.querySelector("[data-digit-clear]");
+    // 1つ消す：最後に入れた数字を1つ消して、その四角に移る
+    if (del) del.addEventListener("click", function () {
+      for (var i = all.length - 1; i >= 0; i--) {
+        if (all[i].value) { all[i].value = ""; all[i].focus(); fire(); return; }
+      }
+      all[0].focus();
+    });
+    // 全部消す：カード番号と電話の四角を空にして、最初の四角に移る
+    if (clr) clr.addEventListener("click", function () {
+      all.forEach(function (el) { el.value = ""; });
+      all[0].focus();
+      fire();
+    });
+    function joined(list) { return list.map(function (el) { return halfDigits(el.value).slice(0, 1); }).join(""); }
+    function firstEmpty(list) { return list.filter(function (el) { return !el.value; })[0] || list[0]; }
     return {
-      value: function () {
-        a.value = halfDigits(a.value).slice(0, 1);
-        b.value = halfDigits(b.value).slice(0, 4);
-        return a.value + "-" + b.value;
-      },
-      // まちがいの説明と、まちがっている欄を返す（まちがいがなければ msg は ""）
-      check: function (sampleNo) {
-        var x = a.value, y = b.value;
-        if (!x && !y) return { msg: "カード番号を入れてください（例：3-7284）。", el: a };
-        if (!x) return { msg: "カード番号の左の欄に、1けた目の数字を入れてください（例：3-7284 の「3」）。", el: a };
-        if (x === "0") return { msg: "カード番号の1けた目は、1〜9の数字です。", el: a };
-        if (y.length !== 4) return { msg: "カード番号の右の欄には、4けたの数字を入れてください（今は" + y.length + "けた）。", el: b };
-        if (sampleNo && x + "-" + y === sampleNo) return { msg: sampleNo + " は見本の番号です。お手元のカードの番号を入れてください。", el: a };
+      card: card,
+      tel: tel,
+      all: all,
+      cardNo: function () { var d = joined(card); return d.charAt(0) + "-" + d.slice(1); },
+      tel4: function () { return joined(tel); },
+      // まちがいの説明と、まちがっている四角を返す（まちがいがなければ msg は ""）
+      checkCard: function (sampleNo) {
+        var d = joined(card);
+        if (!d) return { msg: "カード番号を入れてください（例：3-7284）。", el: card[0] };
+        if (d.length < card.length) return { msg: "カード番号は5けたです。空いている四角に数字を入れてください（今は" + d.length + "けた）。", el: firstEmpty(card) };
+        if (d.charAt(0) === "0") return { msg: "カード番号の1けた目は、1〜9の数字です。", el: card[0] };
+        if (sampleNo && d.charAt(0) + "-" + d.slice(1) === sampleNo) return { msg: sampleNo + " は見本の番号です。お手元のカードの番号を入れてください。", el: card[0] };
         return { msg: "", el: null };
       },
-      clear: function () { a.value = ""; b.value = ""; },
-      a: a,
-      b: b
+      checkTel: function () {
+        var d = joined(tel);
+        if (!d) return { msg: "お電話番号の下4けたを入れてください（例：5678）。", el: tel[0] };
+        if (d.length < tel.length) return { msg: "お電話番号の下4けたは、4つの四角すべてに入れてください（今は" + d.length + "けた）。", el: firstEmpty(tel) };
+        return { msg: "", el: null };
+      },
+      clear: function () { all.forEach(function (el) { el.value = ""; }); }
     };
   }
 
   window.Hokuhoku = {
     DEMO_MEMBER: DEMO_MEMBER,
     RESERVED_MEMBER_NOS: RESERVED_MEMBER_NOS,
-    cardNoBoxes: cardNoBoxes,
+    digitBoxes: digitBoxes,
     SHOP: SHOP,
     FRY_TIMES: FRY_TIMES,
     MENU: MENU,

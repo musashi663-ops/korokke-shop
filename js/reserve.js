@@ -393,15 +393,16 @@
   }
 
   // ---------- カードNo参照（5回まちがえたら、少しの間止める） ----------
-  var cardNo = null;
-  // カード番号のまちがいを出す。まちがっている欄だけに印をつける
-  function checkCardNo() {
-    var r = cardNo.check(SAMPLE_NO);
-    H.setError(cardNo.a, "");
-    H.setError(cardNo.b, "");
+  var digits = null; // カード番号5つ（□ － □□□□）とお電話番号の下4けた4つの四角
+  // 四角のまちがいを出す。まちがっている四角だけに印をつける
+  function markDigits(list, r) {
+    list.forEach(function (el) { H.setError(el, ""); });
     if (r.msg) setErr(r.el, r.msg);
     return r.msg;
   }
+  function checkCardNo() { return markDigits(digits.card, digits.checkCard(SAMPLE_NO)); }
+  function checkTel4() { return markDigits(digits.tel, digits.checkTel()); }
+  function anyInvalid(list) { return list.some(function (el) { return el.getAttribute("aria-invalid"); }); }
   var lockTimer = null;
   function lockLeft() {
     var l = H.load(LOCK_KEY, { fails: 0, until: 0 });
@@ -426,17 +427,12 @@
     lockTimer = setTimeout(showLock, 1000);
   }
   function memberLookup() {
-    var t4Input = document.getElementById("m-tel4");
     var box = document.getElementById("member-alert");
     if (lockLeft()) { showLock(); return; }
-    var no = cardNo.value();
-    t4Input.value = toDigits(t4Input.value);
-    var t4 = t4Input.value;
+    var no = digits.cardNo();
+    var t4 = digits.tel4();
     var e1 = checkCardNo();
-    var e2 = !t4 ? "お電話番号の下4けたを入れてください（例：5678）。"
-      : /[^0-9]/.test(t4) ? "お電話番号の下4けたは、数字で入れてください（例：5678）。"
-      : t4.length !== 4 ? "お電話番号の最後の4けただけを入れてください（今は" + t4.length + "けた）。" : "";
-    setErr(t4Input, e2);
+    var e2 = checkTel4();
     if (e1 || e2) { showAlert(box, ""); H.focusFirstError(document.getElementById("member-inputs")); return; }
     var members = H.load(MEMBERS_KEY, {});
     var m = members && members[no];
@@ -477,9 +473,8 @@
     member = null;
     document.getElementById("member-ok").hidden = true;
     document.getElementById("member-inputs").hidden = false;
-    cardNo.clear();
-    document.getElementById("m-tel4").value = "";
-    document.getElementById("m-no").focus();
+    digits.clear();
+    digits.all[0].focus();
   }
 
   // ---------- 予約を確かめる（お名前＋お電話番号） ----------
@@ -575,12 +570,15 @@
     // カードNo参照
     document.getElementById("member-btn").addEventListener("click", memberLookup);
     // カード番号は「□ － □□□□」の2つの欄（1けた入れたら右へ、4けた入れたらお電話番号の下4けたへ）
-    cardNo = H.cardNoBoxes(document.getElementById("m-no"), document.getElementById("m-no-b"), document.getElementById("m-tel4"));
-    document.getElementById("m-no").parentNode.addEventListener("cardno-change", function () {
-      if (cardNo.a.getAttribute("aria-invalid") || cardNo.b.getAttribute("aria-invalid")) checkCardNo();
+    digits = H.digitBoxes(document.getElementById("m-no-area"));
+    // まちがいが直ったら、すぐに印を消す
+    document.getElementById("m-no-area").addEventListener("digits-change", function () {
+      if (anyInvalid(digits.card)) checkCardNo();
+      if (anyInvalid(digits.tel)) checkTel4();
     });
-    ["m-no", "m-no-b", "m-tel4"].forEach(function (id) {
-      document.getElementById(id).addEventListener("keydown", function (e) {
+    // 四角でEnterを押したら「カードNo参照」（予約フォームの送信にはしない）
+    digits.all.forEach(function (el) {
+      el.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); memberLookup(); }
       });
     });
