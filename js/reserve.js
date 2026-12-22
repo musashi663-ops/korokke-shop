@@ -1,8 +1,18 @@
-/* 予約・取り置き：入力 → 確認 → 完了 */
+/* 予約・取り置き：入力 → 確認 → 完了
+   ・カードをお持ちの方は、カード番号（例 3-7284）＋お電話番号の下4けたで「カードNo参照」→ お名前とお電話番号が入る
+   ・カードNo参照で入れた予約には memberNo を保存する → マイページの「今のご予約」「これまでのご予約」に出る
+   ※練習用の見本です。データはこのブラウザの localStorage にだけ保存します（サーバーには送りません）。 */
 (function () {
   "use strict";
   var H = window.Hokuhoku;
-  var MAX_QTY = 20;
+  var MAX_QTY = 20;              // 1回のご予約は、合わせて20個まで
+  var NAME_MAX = 20;
+  var MEMBERS_KEY = "hokuhoku.members";      // カードをつくるページと同じ
+  var LOCK_KEY = "hokuhoku.mypage.lock";     // マイページと同じ数え方（どちらでまちがえても合わせて5回）
+  var MAX_FAILS = 5;
+  var LOCK_MS = 5 * 60 * 1000;
+  var SAMPLE_NO = "1-0001";
+  var member = null;             // カードNo参照で見つかったカード
   var DAYS_AHEAD = 7;
   var qty = {};
   var pending = null; // 確認中の内容
@@ -13,7 +23,7 @@
   // 選べる品：定番5品と、今の季節の1品
   var menu = H.menuFor(DAY.m);
 
-  var form, alertBox, dateInput, timeSelect, nameInput, telInput, cardInput;
+  var form, alertBox, dateInput, timeSelect, nameInput, telInput;
 
   // ---------- 商品と個数 ----------
   function renderItems() {
@@ -39,10 +49,11 @@
       var btn = e.target.closest("button[data-id]");
       if (!btn) return;
       var id = btn.getAttribute("data-id");
-      var next = qty[id] + Number(btn.getAttribute("data-step"));
-      if (next < 0 || next > MAX_QTY) return;
+      var step = Number(btn.getAttribute("data-step"));
+      var next = qty[id] + step;
+      if (next < 0 || (step > 0 && totalCount() >= MAX_QTY)) return;
       qty[id] = next;
-      updateItem(id);
+      updateAllItems();
       updateTotal();
       if (totalCount() > 0) clearItemsError();
       // 季節の品をふやしたりへらしたりしたら、受け取り日の確認もやり直す
@@ -55,7 +66,10 @@
     var minus = document.querySelector('button[data-id="' + id + '"][data-step="-1"]');
     var plus = document.querySelector('button[data-id="' + id + '"][data-step="1"]');
     minus.disabled = qty[id] <= 0;
-    plus.disabled = qty[id] >= MAX_QTY;
+    plus.disabled = totalCount() >= MAX_QTY;
+  }
+  function updateAllItems() {
+    menu.forEach(function (m) { updateItem(m.id); });
   }
 
   function totalCount() {
@@ -131,13 +145,31 @@
     });
   }
 
-  // ---------- 入力チェック ----------
-  function toHalfWidth(s) {
-    return String(s).replace(/[０-９－]/g, function (c) {
-      return c === "－" ? "-" : String.fromCharCode(c.charCodeAt(0) - 0xfee0);
-    });
+  // ---------- 入力をそろえる（カードをつくるページと同じ） ----------
+  // お名前：半角の英数字・記号・カタカナ・スペースを、全角に直す（エラーにはしない）
+  function toFullWidthName(v) {
+    return String(v)
+      .replace(/[\uFF61-\uFF9F]+/g, function (m) { return m.normalize("NFKC"); })
+      .replace(/[\u0021-\u007E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0xFEE0); })
+      .replace(/ /g, "\u3000")
+      .replace(/\u3000{2,}/g, "\u3000")
+      .replace(/^\u3000+|\u3000+$/g, "");
+  }
+  // お電話番号：全角数字・ハイフン・すき間をとって、半角の数字だけにする
+  function toDigits(v) {
+    return String(v)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[\s\u3000\-‐－―ー−‑–—()（）]/g, "");
+  }
+  // カード番号：全角・すき間をそろえ、ハイフンのなかまは「-」に。5けたの数字だけなら「3-7284」の形にする
+  function normalizeNo(v) {
+    var x = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[\s\u3000]/g, "").replace(/[‐－―ー−‑–—]/g, "-");
+    if (/^\d{5}$/.test(x)) x = x.charAt(0) + "-" + x.slice(1);
+    return x;
   }
 
+  // ---------- 入力チェック ----------
   function checkDate() {
     var v = dateInput.value;
     if (!v) return "受け取り日を選んでください。";
@@ -173,27 +205,29 @@
     return "";
   }
   function checkName() {
-    var v = nameInput.value.trim();
-    if (!v) return "お名前を入れてください。";
-    if (v.length > 30) return "お名前は30文字までで入れてください。";
+    var v = nameInput.value;
+    if (!v) return "お名前を入れてください。ニックネームでも大丈夫です。";
+    if (v.length > NAME_MAX) return "お名前は" + NAME_MAX + "文字までで入れてください（今は" + v.length + "文字）。";
     return "";
   }
-  function checkTel() {
-    var v = toHalfWidth(telInput.value.trim());
-    if (!v) return "";
-    if (!/^[0-9-]+$/.test(v)) return "電話番号は数字とハイフンだけで入れてください。";
-    var digits = v.replace(/-/g, "");
-    if (digits.length < 10 || digits.length > 11) return "電話番号は10けたか11けたで入れてください。";
+  function checkTelValue(v) {
+    if (!v) return "お電話番号を入れてください。";
+    if (/[^0-9]/.test(v)) return "お電話番号は数字で入れてください（例：090-1234-5678）。";
+    if (v.charAt(0) !== "0") return "お電話番号は「0」から始まる番号で入れてください（例：090-1234-5678）。";
+    if (v.length < 10) return "お電話番号のけた数が足りません（今は" + v.length + "けた）。市外局番から10けたか11けたで入れてください。";
+    if (v.length > 11) return "お電話番号のけた数が多いようです（今は" + v.length + "けた）。10けたか11けたで入れてください。";
     return "";
   }
-  function checkCard() {
-    var raw = cardInput.value.trim();
-    if (!raw) return "";
-    var no = H.normalizeCardNo(raw);
-    if (!/^\d{12}$/.test(no)) return "カード番号は12けたの数字です。（今は" + no.replace(/\D/g, "").length + "けた）";
-    if (!H.isValidCardNo(no)) return "カード番号がちがうようです。もう一度たしかめてください。";
-    if (!H.getCards()[no]) return "このブラウザでは、このカードが見つかりません。空欄のままでも予約できます。";
-    return "";
+  function checkTel() { return checkTelValue(telInput.value); }
+
+  // エラーを出す（言葉のまとまりで折り返して、最後の1〜2文字がこぼれないように）
+  function setErr(field, msg) {
+    H.setError(field, msg);
+    if (msg) H.phraseWrap(document.getElementById(field.id + "-error"));
+  }
+  function showAlert(el, msg) {
+    H.showFormAlert(el, msg);
+    if (msg) H.phraseWrap(el);
   }
 
   var checks = [];
@@ -208,7 +242,7 @@
     }
     checks.forEach(function (c) {
       var msg = c.fn();
-      H.setError(c.field, msg);
+      setErr(c.field, msg);
       if (msg) count++;
     });
     return count;
@@ -222,6 +256,8 @@
       else el.removeAttribute("aria-current");
     });
     form.hidden = n !== 1;
+    document.getElementById("lookup").hidden = n !== 1;
+    document.getElementById("mine").hidden = n !== 1 || !document.getElementById("mine-list").children.length;
     document.getElementById("confirm-view").hidden = n !== 2;
     document.getElementById("done-view").hidden = n !== 3;
     window.scrollTo(0, 0);
@@ -231,16 +267,15 @@
     var items = menu.filter(function (m) { return qty[m.id] > 0; }).map(function (m) {
       return { id: m.id, name: m.name, price: m.price, qty: qty[m.id], counter: m.counter || "個" };
     });
-    var cardNo = cardInput.value.trim() ? H.normalizeCardNo(cardInput.value) : "";
     return {
       items: items,
       count: totalCount(),
       total: totalPrice(),
       date: dateInput.value,
       time: timeSelect.value,
-      name: nameInput.value.trim(),
-      tel: toHalfWidth(telInput.value.trim()),
-      cardNo: cardNo
+      name: nameInput.value,
+      tel: telInput.value,
+      memberNo: member ? member.no : ""
     };
   }
 
@@ -249,23 +284,40 @@
     var d = H.parseDateValue(p.date);
     var e = H.escapeHTML;
     var itemsHtml = "<ul>" + p.items.map(function (i) {
-      return "<li>" + e(i.name) + " × " + i.qty + e(i.counter || "個") + "（" + H.yen(i.price * i.qty) + "）</li>";
+      return "<li>" + e(i.name) + '<span class="nb qty-x">× ' + i.qty + e(i.counter || "個") + "（" + H.yen(i.price * i.qty) + "）</span></li>";
     }).join("") + "</ul>";
     document.getElementById("confirm-list").innerHTML =
       "<div><dt>商品</dt><dd>" + itemsHtml + "</dd></div>" +
       "<div><dt>合計</dt><dd><strong>" + p.count + "点　" + H.yen(p.total) + "</strong><br><small>お支払いは受け取りのときです</small></dd></div>" +
       "<div><dt>受け取り</dt><dd>" + H.formatDateJa(d) + " " + e(p.time) + "</dd></div>" +
-      "<div><dt>お名前</dt><dd>" + e(p.name) + "</dd></div>" +
-      "<div><dt>電話番号</dt><dd>" + (p.tel ? e(p.tel) : "（なし）") + "</dd></div>" +
-      "<div><dt>ポイントカード</dt><dd>" + (p.cardNo ? e(H.formatCardNo(p.cardNo)) + "<br><small>" + p.count + "ポイントたまります</small>" : "（なし）") + "</dd></div>";
+      "<div><dt>お名前</dt><dd>" + e(p.name) + " さま</dd></div>" +
+      "<div><dt>お電話番号</dt><dd>" + e(p.tel) + "</dd></div>" +
+      "<div><dt>ポイントカード</dt><dd>" + (p.memberNo ? e(p.memberNo) + "<br><small>マイページで確認・キャンセルができます</small>" : "（なし）") + "</dd></div>";
+    H.phraseWrap(document.getElementById("confirm-list"));
     setStep(2);
     document.getElementById("confirm-title").focus();
   }
 
-  function makeReserveNo() {
-    var d = new Date();
-    return "R" + String(d.getFullYear()).slice(2) + H.pad2(d.getMonth() + 1) + H.pad2(d.getDate()) +
-      "-" + String(Math.floor(1000 + Math.random() * 9000));
+  // 予約番号：受け取り日の月日4けた＋まぎらわしい字（0/O、1/I/L、2/Z、5/S、8/B など）を使わない英数字4つ（例 1222-K7M3）
+  var CODE_CHARS = "ACDEFGHJKMNPQRTUVWXY34679";
+  function randomInt(max) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var a = new Uint32Array(1);
+      window.crypto.getRandomValues(a);
+      return a[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+  function makeReserveNo(dateValue, list) {
+    var md = dateValue.slice(5, 7) + dateValue.slice(8, 10);
+    var used = {};
+    list.forEach(function (r) { if (r && r.no) used[r.no] = true; });
+    var no;
+    do {
+      no = md + "-";
+      for (var i = 0; i < 4; i++) no += CODE_CHARS.charAt(randomInt(CODE_CHARS.length));
+    } while (used[no]);
+    return no;
   }
 
   function complete() {
@@ -279,36 +331,166 @@
       H.focusFirstError(form);
       return;
     }
-    var rec = Object.assign({ no: makeReserveNo(), createdAt: new Date().toISOString() }, p);
     var list = H.load(H.KEYS.reservations, []);
+    if (!Array.isArray(list)) list = [];
+    var rec = Object.assign({ no: makeReserveNo(p.date, list), createdAt: new Date().toISOString() }, p);
+    if (!rec.memberNo) delete rec.memberNo;
     list.push(rec);
     var saved = H.save(H.KEYS.reservations, list);
 
-    var pointMsg = "";
-    if (p.cardNo) {
-      var cards = H.getCards();
-      var card = cards[p.cardNo];
-      if (card) {
-        card.points += p.count;
-        card.history = card.history || [];
-        card.history.push({ at: rec.createdAt, add: p.count, memo: "予約 " + rec.no });
-        H.saveCards(cards);
-        pointMsg = "ポイントカードに " + p.count + "ポイント足しました（今 " + card.points + "ポイント）。";
-      }
-    }
-
+    var e = H.escapeHTML;
     document.getElementById("done-no").textContent = rec.no;
-    document.getElementById("done-when").textContent =
-      H.formatDateJa(d) + " " + p.time + " に、お店でお名前をお伝えください。";
-    var pointEl = document.getElementById("done-point");
-    if (pointMsg) {
-      pointEl.innerHTML = H.escapeHTML(pointMsg) + ' <a href="card.html?no=' + encodeURIComponent(p.cardNo) + '">ポイントを見る</a>';
-    } else {
-      pointEl.textContent = saved ? "" : "※このブラウザでは保存できませんでした（プライベートモードなど）。";
-    }
+    // QRコードには予約番号だけを入れる（お名前・お電話番号は入れない）
+    H.renderQR(document.getElementById("done-qr"), rec.no, "予約番号 " + rec.no + " のQRコード");
+    document.getElementById("done-list").innerHTML =
+      "<div><dt>受け取り</dt><dd><strong>" + e(H.formatDateJa(d) + " " + p.time) + "</strong></dd></div>" +
+      "<div><dt>中身</dt><dd><ul>" + p.items.map(function (i) {
+        return "<li>" + e(i.name) + '<span class="nb qty-x">× ' + i.qty + e(i.counter || "個") + "</span></li>";
+      }).join("") + "</ul>" + p.count + "点　" + e(H.yen(p.total)) + "<br><small>お支払いは受け取りのときです</small></dd></div>";
+    H.phraseWrap(document.getElementById("done-list"));
+    document.getElementById("done-note").textContent = saved
+      ? (p.memberNo ? "カード " + p.memberNo + " のマイページでも、このご予約を確認・キャンセルできます。" : "")
+      : "※このブラウザでは保存できませんでした（プライベートモードなど）。予約番号を必ず控えてください。";
+    H.phraseWrap(document.getElementById("done-note"));
     pending = null;
     setStep(3);
     document.getElementById("done-title").focus();
+  }
+
+  // ---------- 予約の受け取り日時（日本時間） ----------
+  function pickupTime(r) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec((r && r.date) || "");
+    var t = /^(\d{1,2}):(\d{2})$/.exec((r && r.time) || "");
+    if (!d || !t) return NaN;
+    return Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1] - 9, +t[2]);
+  }
+  // 受け取りがまだ先で、キャンセルしていない予約（早い順）
+  function upcoming(filter) {
+    var list = H.load(H.KEYS.reservations, []);
+    if (!Array.isArray(list)) return [];
+    var now = Date.now();
+    return list.filter(function (r) {
+      return r && r.no && r.status !== "cancelled" && pickupTime(r) > now && (!filter || filter(r));
+    }).sort(function (a, b) { return pickupTime(a) - pickupTime(b); });
+  }
+  function resItemHTML(r) {
+    var e = H.escapeHTML;
+    var d = H.parseDateValue(r.date);
+    return '<li><span class="reserve-list__no"><small>予約番号</small>' + e(r.no) + "</span>" +
+      '<span class="reserve-list__when"><small>受け取り</small>' + e((d ? H.formatDateJa(d) : r.date) + " " + r.time) + "</span></li>";
+  }
+  function renderMine() {
+    var list = upcoming();
+    var ul = document.getElementById("mine-list");
+    ul.innerHTML = list.map(resItemHTML).join("");
+    document.getElementById("mine").hidden = !list.length || form.hidden;
+  }
+
+  // ---------- カードNo参照（5回まちがえたら、少しの間止める） ----------
+  var lockTimer = null;
+  function lockLeft() {
+    var l = H.load(LOCK_KEY, { fails: 0, until: 0 });
+    return l && l.until > Date.now() ? l.until - Date.now() : 0;
+  }
+  function showLock() {
+    var btn = document.getElementById("member-btn");
+    var box = document.getElementById("member-alert");
+    if (lockTimer) { clearTimeout(lockTimer); lockTimer = null; }
+    var left = lockLeft();
+    if (!left) {
+      btn.disabled = false;
+      if (box.getAttribute("data-lock")) { box.removeAttribute("data-lock"); showAlert(box, ""); }
+      return;
+    }
+    var sec = Math.ceil(left / 1000);
+    var t = Math.floor(sec / 60) ? Math.floor(sec / 60) + "分" + H.pad2(sec % 60) + "秒" : sec + "秒";
+    btn.disabled = true;
+    box.setAttribute("data-lock", "1");
+    showAlert(box, MAX_FAILS + "回まちがえたので、少しの間カードNo参照を止めています。あと" + t +
+      "たってから、もう一度ためしてください。カードを使わずに、そのまま予約することもできます。");
+    lockTimer = setTimeout(showLock, 1000);
+  }
+  function memberLookup() {
+    var noInput = document.getElementById("m-no");
+    var t4Input = document.getElementById("m-tel4");
+    var box = document.getElementById("member-alert");
+    if (lockLeft()) { showLock(); return; }
+    noInput.value = normalizeNo(noInput.value);
+    t4Input.value = toDigits(t4Input.value);
+    var no = noInput.value, t4 = t4Input.value;
+    var e1 = !no ? "カード番号を入れてください（例：3-7284）。"
+      : !/^[1-9]-\d{4}$/.test(no) ? "カード番号は「数字1けた-数字4けた」の形で入れてください（例：3-7284）。"
+      : no === SAMPLE_NO ? "1-0001 は見本の番号です。お手元のカードの番号を入れてください。" : "";
+    var e2 = !t4 ? "お電話番号の下4けたを入れてください（例：5678）。"
+      : /[^0-9]/.test(t4) ? "お電話番号の下4けたは、数字で入れてください（例：5678）。"
+      : t4.length !== 4 ? "お電話番号の最後の4けただけを入れてください（今は" + t4.length + "けた）。" : "";
+    setErr(noInput, e1);
+    setErr(t4Input, e2);
+    if (e1 || e2) { showAlert(box, ""); H.focusFirstError(document.getElementById("member-inputs")); return; }
+    var members = H.load(MEMBERS_KEY, {});
+    var m = members && members[no];
+    if (m && String(m.tel || "").slice(-4) === t4) {
+      H.save(LOCK_KEY, { fails: 0, until: 0 });
+      showAlert(box, "");
+      useMember(m);
+      return;
+    }
+    // まちがい：番号と電話のどちらがちがうかは言わない
+    var lock = H.load(LOCK_KEY, { fails: 0, until: 0 }) || { fails: 0, until: 0 };
+    lock.fails = (lock.fails || 0) + 1;
+    if (lock.fails >= MAX_FAILS) {
+      H.save(LOCK_KEY, { fails: 0, until: Date.now() + LOCK_MS });
+      showLock();
+    } else {
+      H.save(LOCK_KEY, lock);
+      showAlert(box, "カード番号か、お電話番号の下4けたがちがうようです。たしかめて、もう一度入れてください（あと" +
+        (MAX_FAILS - lock.fails) + "回まちがえると、少しの間止まります）。");
+    }
+  }
+  function useMember(m) {
+    member = m;
+    nameInput.value = m.name || "";
+    telInput.value = m.tel || "";
+    setErr(nameInput, "");
+    setErr(telInput, "");
+    document.getElementById("member-inputs").hidden = true;
+    var ok = document.getElementById("member-ok");
+    var msg = document.getElementById("member-ok-msg");
+    msg.innerHTML = '<span class="nb">カード ' + H.escapeHTML(m.no) + "</span>の" +
+      '<span class="nb">' + H.escapeHTML(m.name) + " さま</span>で<span class=\"nb\">ご予約します。</span>" +
+      "お名前とお電話番号を入れました。このご予約は<span class=\"nb\">マイページにも</span>出ます。";
+    ok.hidden = false;
+    H.phraseWrap(msg);
+  }
+  function clearMember() {
+    member = null;
+    document.getElementById("member-ok").hidden = true;
+    document.getElementById("member-inputs").hidden = false;
+    document.getElementById("m-no").value = "";
+    document.getElementById("m-tel4").value = "";
+    document.getElementById("m-no").focus();
+  }
+
+  // ---------- 予約を確かめる（お名前＋お電話番号） ----------
+  function lookupReservations(e) {
+    e.preventDefault();
+    var nm = document.getElementById("lk-name");
+    var tl = document.getElementById("lk-tel");
+    nm.value = toFullWidthName(nm.value);
+    tl.value = toDigits(tl.value);
+    var e1 = nm.value ? "" : "ご予約のときのお名前を入れてください。";
+    var e2 = checkTelValue(tl.value);
+    setErr(nm, e1);
+    setErr(tl, e2);
+    var out = document.getElementById("lookup-result");
+    if (e1 || e2) { out.innerHTML = ""; H.focusFirstError(document.getElementById("lookup-form")); return; }
+    var key = function (v) { return toFullWidthName(v || "").replace(/\u3000/g, ""); };
+    var list = upcoming(function (r) { return key(r.name) === key(nm.value) && toDigits(r.tel || "") === tl.value; });
+    out.innerHTML = list.length
+      ? '<p class="reserve-lookup__found">受け取りがまだ先のご予約が ' + list.length + " 件あります。</p>" +
+        '<ul class="reserve-list">' + list.map(resItemHTML).join("") + "</ul>"
+      : '<p class="reserve-lookup__none">受け取りがまだ先のご予約は見つかりませんでした。お名前とお電話番号を、ご予約のときと同じに入れているか、たしかめてください。</p>';
+    H.phraseWrap(out);
   }
 
   // ---------- はじめに ----------
@@ -319,15 +501,14 @@
     timeSelect = document.getElementById("pickup-time");
     nameInput = document.getElementById("name");
     telInput = document.getElementById("tel");
-    cardInput = document.getElementById("card-no");
 
     checks = [
       { field: dateInput, fn: checkDate },
       { field: timeSelect, fn: checkTime },
       { field: nameInput, fn: checkName },
-      { field: telInput, fn: checkTel },
-      { field: cardInput, fn: checkCard }
+      { field: telInput, fn: checkTel }
     ];
+    H.phraseWrap(document.querySelector("main .narrow"));
 
     renderItems();
     updateTotal();
@@ -337,9 +518,7 @@
     dateInput.max = H.toDateValue(addDays(t0, DAYS_AHEAD));
     fillTimes();
 
-    // カードページから来たときは番号を入れておく
     var qs = new URLSearchParams(location.search);
-    if (qs.get("card")) cardInput.value = H.normalizeCardNo(qs.get("card"));
 
     // アドレスに ?item=kabocha のように付けて来たときは、その品を1個選んでおく
     var notice = document.getElementById("items-notice");
@@ -348,7 +527,7 @@
     var wanted = qs.get("item");
     if (wanted && Object.prototype.hasOwnProperty.call(qty, wanted)) {
       qty[wanted] = 1;
-      updateItem(wanted);
+      updateAllItems();
       updateTotal();
       notes.push(H.findMenu(wanted).name + "を1" + (H.findMenu(wanted).counter || "個") + "選んであります。個数は「＋」「－」で変えられます。");
     } else if (wanted && H.findMenu(wanted)) {
@@ -367,22 +546,41 @@
       if (timeSelect.getAttribute("aria-invalid")) H.setError(timeSelect, checkTime());
     });
 
+    // 入力欄からはなれたら、お名前は全角に、お電話番号は半角数字だけにそろえる
+    nameInput.addEventListener("blur", function () { nameInput.value = toFullWidthName(nameInput.value); });
+    telInput.addEventListener("blur", function () { telInput.value = toDigits(telInput.value); });
     // 入力中にまちがいが直ったら、すぐにエラーの表示を消す
+    // （「確認へ進む」を押したときは、ここではエラーを出さない。先にエラーが出るとボタンがずれて押せなくなるため）
     checks.forEach(function (c) {
       var ev = c.field.tagName === "SELECT" ? "change" : "input";
       c.field.addEventListener(ev, function () {
-        if (c.field.getAttribute("aria-invalid")) H.setError(c.field, c.fn());
+        if (c.field.getAttribute("aria-invalid")) setErr(c.field, c.fn());
       });
-      c.field.addEventListener("blur", function () {
-        if (c.field.value) H.setError(c.field, c.fn());
+      c.field.addEventListener("blur", function (e) {
+        if (e.relatedTarget && e.relatedTarget.type === "submit") return;
+        if (c.field.value) setErr(c.field, c.fn());
       });
     });
+    // カードNo参照
+    document.getElementById("member-btn").addEventListener("click", memberLookup);
+    ["m-no", "m-tel4"].forEach(function (id) {
+      document.getElementById(id).addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); memberLookup(); }
+      });
+    });
+    document.getElementById("member-clear").addEventListener("click", clearMember);
+    showLock();
+    // あなたのご予約・予約を確かめる
+    renderMine();
+    document.getElementById("lookup-form").addEventListener("submit", lookupReservations);
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      nameInput.value = toFullWidthName(nameInput.value);
+      telInput.value = toDigits(telInput.value);
       var n = validateAll();
       if (n > 0) {
-        H.showFormAlert(alertBox, "入力が足りないところが " + n + " か所あります。赤い文字の説明を見て直してください。");
+        showAlert(alertBox, "入力が足りないところが " + n + " か所あります。赤い文字の説明を見て直してください。");
         if (totalCount() === 0) {
           document.getElementById("items-title").scrollIntoView({ block: "start" });
           document.querySelector('#qty-list button[data-step="1"]').focus({ preventScroll: true });
