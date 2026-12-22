@@ -47,21 +47,37 @@
 
         <form id="login-form" class="card mypage-login" novalidate>
           <p class="form-alert" id="form-alert" role="alert" hidden></p>
-          <div class="form-group">
-            <label for="card-no" id="card-no-label">カード番号<span class="req">必須</span></label>
-            <span class="hint" id="card-no-hint">カードの裏に書いてある番号です。左に1けた、右に4けたを入れてください。<span class="nb">例：3-7284</span></span>
-            <div class="cardno" role="group" aria-labelledby="card-no-label">
-              <input type="text" id="card-no" class="cardno__a" name="cardNo1" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の1けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error" required>
-              <span class="cardno__dash" aria-hidden="true">－</span>
-              <input type="text" id="card-no-b" class="cardno__b" name="cardNo2" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の後ろ4けた" data-error="card-no-error" aria-describedby="card-no-hint card-no-error" required>
+          <div class="digit-area" id="card-no-area">
+            <div class="digit-area__fields">
+              <div class="form-group">
+                <label for="card-no" id="card-no-label">カード番号<span class="req">必須</span></label>
+                <span class="hint" id="card-no-hint">カードの裏に書いてある番号です。<span class="nb">例：3-7284</span></span>
+                <div class="digits" role="group" aria-labelledby="card-no-label">
+                  <input type="text" id="card-no" class="digit" data-digit="card" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="カード番号の1けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error">
+                  <span class="digits__dash" aria-hidden="true">－</span>
+                  <input type="text" id="card-no-2" class="digit" data-digit="card" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="カード番号の2けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error">
+                  <input type="text" id="card-no-3" class="digit" data-digit="card" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="カード番号の3けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error">
+                  <input type="text" id="card-no-4" class="digit" data-digit="card" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="カード番号の4けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error">
+                  <input type="text" id="card-no-5" class="digit" data-digit="card" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="カード番号の5けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error">
+                </div>
+                <p class="field-error" id="card-no-error" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="tel4" id="tel4-label">お電話番号の下4けた<span class="req">必須</span></label>
+                <span class="hint" id="tel4-hint">カードをつくったときのお電話番号の、最後の4けたです。<span class="nb">例：5678</span></span>
+                <div class="digits" role="group" aria-labelledby="tel4-label">
+                  <input type="text" id="tel4" class="digit" data-digit="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の下4けたの1けた目" data-error="tel4-error" aria-describedby="tel4-hint tel4-error">
+                  <input type="text" id="tel4-2" class="digit" data-digit="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の下4けたの2けた目" data-error="tel4-error" aria-describedby="tel4-hint tel4-error">
+                  <input type="text" id="tel4-3" class="digit" data-digit="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の下4けたの3けた目" data-error="tel4-error" aria-describedby="tel4-hint tel4-error">
+                  <input type="text" id="tel4-4" class="digit" data-digit="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の下4けたの4けた目" data-error="tel4-error" aria-describedby="tel4-hint tel4-error">
+                </div>
+                <p class="field-error" id="tel4-error" hidden></p>
+              </div>
             </div>
-            <p class="field-error" id="card-no-error" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="tel4">お電話番号の下4けた<span class="req">必須</span></label>
-            <span class="hint" id="tel4-hint">カードをつくったときのお電話番号の、最後の4けたです。<span class="nb">例：5678</span></span>
-            <input type="text" id="tel4" name="tel4" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="tel4-hint tel4-error" required>
-            <p class="field-error" id="tel4-error" hidden></p>
+            <div class="digit-area__btns">
+              <button type="button" class="btn btn--ghost digit-btn" data-digit-del>1つ消す</button>
+              <button type="button" class="btn btn--ghost digit-btn" data-digit-clear>全部消す</button>
+            </div>
           </div>
           <button type="submit" class="btn btn--block" id="login-btn">マイページに入る</button>
         </form>

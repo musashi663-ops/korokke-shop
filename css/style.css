@@ -1338,16 +1338,25 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .reserve-list--qr .reserve-list__when { display: block; }
 .reserve-list--qr .reserve-list__when { margin-top: 0.5rem; }
 
-/* ---------- カード番号の2つの欄（□ － □□□□）：マイページ・予約ページのカードNo参照 ---------- */
-.cardno { display: flex; align-items: center; gap: 0.5rem; }
-.cardno input[type="text"] {
+/* ---------- 1けたずつの四角：カード番号（□ － □□□□）とお電話番号の下4けた（□□□□）---------- */
+.digits { display: flex; align-items: center; gap: 0.3rem; }
+.digits input.digit {
+  flex: 0 1 2.9rem;
+  min-width: 2.45rem;    /* せまいスマホ（幅320px）でも、指で押せる大きさを残す */
+  width: 2.9rem;
+  min-height: 3.2rem;
+  padding: 0;
   text-align: center;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  padding-left: 0.4rem;
-  padding-right: 0.2rem; /* 字間のぶん、右を少しへらしてまん中に見せる */
 }
-.cardno .cardno__a { width: 3.4rem; flex: none; }
-.cardno .cardno__b { width: 8.2rem; flex: none; }
-.cardno__dash { font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }
+.digits__dash { flex: none; padding: 0 0.1rem; font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }
+.digit-area__fields .form-group:last-child { margin-bottom: 0.75rem; }
+.digit-area__btns { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.digit-area__btns .digit-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.4rem 0.6rem; font-size: 0.95rem; white-space: nowrap; }
+/* 広い画面：ボタンは四角のすぐ右に、たてに2つ */
+@media (min-width: 560px) {
+  .digit-area { display: grid; grid-template-columns: 17.5rem auto; justify-content: start; column-gap: 1.25rem; align-items: center; }
+  .digit-area__btns { flex-direction: column; margin-bottom: 0; }
+  .digit-area__btns .digit-btn { flex: none; width: 7.5em; }
+}
