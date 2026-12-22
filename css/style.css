@@ -1434,3 +1434,55 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .test-reset__ok { background: #b3261e; border-color: #b3261e; }
 .test-reset__ok:hover { background: #8c1d17; border-color: #8c1d17; }
 /* ▲テスト用リセットボタン ここまで */
+
+/* ---------- トップ「場所と営業時間」：手描き風の地図と、今月の営業日のカレンダー ---------- */
+.shop-map { margin: 1rem 0 0; }
+.shop-map__svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; font-family: var(--font); }
+.shop-map figcaption { margin: 0.4rem 0 0; font-size: 0.85rem; text-align: center; }
+.m-ground { fill: #fbf0da; stroke: var(--wood); stroke-width: 1.5; }
+.m-ties path { stroke: var(--wood); stroke-width: 2; stroke-linecap: round; }
+.m-rail { fill: none; stroke: #5b3a1e; stroke-width: 2; }
+.m-station { fill: var(--paper); stroke: var(--wood); stroke-width: 2; stroke-linejoin: round; }
+.m-roof { fill: none; stroke: var(--crust); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m-road { fill: #fffaf0; stroke: #c9a879; stroke-width: 1.5; }
+.m-park { fill: #e3ebc6; stroke: #8fa65a; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.m-tree circle { fill: #9cb866; stroke: #5f7a33; stroke-width: 1.2; }
+.m-trunk { stroke: #7a5a30; stroke-width: 2; stroke-linecap: round; }
+.m-bld { fill: var(--paper); stroke: #a07a4e; stroke-width: 1.3; }
+.m-awning { stroke: var(--golden); stroke-width: 3; }
+.m-koro { fill: var(--golden-soft); stroke: var(--wood); stroke-width: 2; }
+.m-koro-roof { fill: none; stroke: var(--crust); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.m-post { fill: #fff; stroke: #b3261e; stroke-width: 2; }
+.m-north { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.m-sign { fill: var(--wood); stroke: #5b3416; stroke-width: 1; }
+.m-sign-text { fill: var(--golden-soft); font-size: 8px; font-weight: 700; }
+.m-route { fill: none; stroke: var(--crust); stroke-width: 2.6; stroke-dasharray: 1 6; stroke-linecap: round; stroke-linejoin: round; }
+.m-start { fill: var(--crust); }
+.m-pin { fill: var(--crust); stroke: #fff; stroke-width: 1.5; }
+.m-pin-dot { fill: #fff; }
+.m-exit { fill: var(--crust); }
+.m-exit-text { fill: #fff; font-size: 7.5px; font-weight: 700; }
+.m-label { fill: var(--ink); font-size: 11px; font-weight: 700; }
+.m-small { font-size: 10.5px; }
+.m-tiny { font-size: 9px; }
+.m-bold { font-size: 12px; }
+.m-shop { font-size: 12.5px; paint-order: stroke; stroke: #fbf0da; stroke-width: 4px; stroke-linejoin: round; }
+.m-road-v { font-size: 10.5px; }
+.m-post-mark { fill: #b3261e; font-size: 13px; font-weight: 700; }
+.m-north-text { font-size: 11px; }
+.m-note rect { fill: #fff; stroke: var(--wood); stroke-width: 1.5; }
+.m-note-text { font-size: 11.5px; }
+
+.biz-cal { margin-top: 1.25rem; }
+.biz-cal__title { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.biz-cal__table { width: 100%; max-width: 420px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; text-align: center; }
+.biz-cal__table th { font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0; color: var(--ink-soft); }
+.biz-cal__table th:first-child { color: #a4161a; }
+.biz-cal__table th.is-closed-col { color: var(--ink); }
+.biz-cal__table td { height: 2.2rem; padding: 0; border-radius: 6px; background: var(--paper); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.biz-cal__table td.is-empty { background: transparent; }
+.biz-cal__table td.is-closed { background: #e3cfae; color: var(--ink); }
+.biz-cal__d { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; max-width: 100%; border-radius: 50%; }
+.biz-cal__table td.is-today .biz-cal__d { border: 2.5px solid var(--crust); font-weight: 800; }
+.biz-cal__legend { margin: 0.5rem 0 0; font-size: 0.85rem; }
+.biz-cal__swatch { display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.25em; vertical-align: -0.1em; border-radius: 3px; background: #e3cfae; border: 1px solid #c9a879; }
