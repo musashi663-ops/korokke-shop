@@ -204,8 +204,8 @@
       <ul class="menu-grid menu-grid--season" id="season-list"></ul>
     </section>
 
-    <div class="two-col">
-      <section class="card" aria-labelledby="shop-title">
+    <div class="two-col shop-cols">
+      <section class="card shop-info" aria-labelledby="shop-title">
         <h2 id="shop-title">場所と営業時間</h2>
         <p><span class="today-status" id="today-status">今日の営業</span></p>
         <dl class="info-list">
@@ -213,7 +213,7 @@
           <div><dt>住所</dt><dd>〒000-0000<br>架空県ころも市あげたて町1-2-3<br><small>（架空の住所です）</small></dd></div>
           <div><dt>営業時間</dt><dd>10:00〜19:00<br><small>売り切れしだい終了</small></dd></div>
           <div><dt>定休日</dt><dd>毎週水曜日</dd></div>
-          <div><dt>電話</dt><dd>000-0000-0000<br><small>（架空の番号です。かけないでください）</small></dd></div>
+          <div><dt>電話</dt><dd>000-0000-0000<br><small>（架空の番号です。<span class="nb">かけないでください）</span></small></dd></div>
           <div><dt>行き方</dt><dd>ころも駅 南口から歩いて3分。商店街の、木の看板が目じるしです。</dd></div>
         </dl>
         <!-- 地図（架空の住所なので、手描き風の絵の地図） -->
@@ -282,22 +282,23 @@
           </svg>
           <figcaption class="note">地図は絵です（架空のお店なので、本当の場所ではありません）。</figcaption>
         </figure>
-        <!-- 今月の営業日のカレンダー（js/top.js でつくる） -->
-        <div class="biz-cal" id="biz-cal">
-          <h3 class="biz-cal__title" id="biz-cal-title">今月の営業日</h3>
-          <table class="biz-cal__table" aria-labelledby="biz-cal-title">
-            <thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col" class="is-closed-col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead>
-            <tbody id="biz-cal-body"></tbody>
-          </table>
-          <p class="biz-cal__legend"><span class="nb"><span class="biz-cal__swatch" aria-hidden="true"></span>色＝定休日（水曜）</span>／<span class="nb">○＝今日</span></p>
-        </div>
       </section>
 
-      <section class="card" aria-labelledby="qr-title">
+      <!-- 今月の営業日のカレンダー（js/top.js でつくる）。PCでは右の列のQRの下、1列のときは「場所と営業時間」のすぐ下 -->
+      <section class="card biz-cal" id="biz-cal" aria-labelledby="biz-cal-title">
+        <h2 class="biz-cal__title" id="biz-cal-title">今月の営業日</h2>
+        <table class="biz-cal__table" aria-labelledby="biz-cal-title">
+          <thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col" class="is-closed-col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead>
+          <tbody id="biz-cal-body"></tbody>
+        </table>
+        <p class="biz-cal__legend"><span class="nb"><span class="biz-cal__swatch" aria-hidden="true"></span>色＝定休日（水曜）</span>／<span class="nb">○＝今日</span></p>
+      </section>
+
+      <section class="card shop-qr" aria-labelledby="qr-title">
         <h2 id="qr-title">このサイトをスマホで開く</h2>
         <div class="qr-box">
           <div class="qr" id="site-qr"></div>
-          <p class="url-text" id="site-url">https://musashi663-ops.github.io/korokke-shop/</p>
+          <p class="url-text" id="site-url"><span class="url-text__part">https://musashi663-ops.github.io/</span><span class="url-text__part">korokke-shop/</span></p>
           <p class="note">スマホのカメラでQRコードを読み取ると、このページが開きます。</p>
         </div>
       </section>

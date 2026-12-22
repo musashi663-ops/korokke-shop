@@ -681,6 +681,20 @@ select[aria-invalid="true"] {
   .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
   .menu-grid--season { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  /* トップの下：左は「場所と営業時間」（地図まで）、右はQRの枠と「今月の営業日」の枠 */
+  .shop-cols { grid-template-areas: "info qr" "info cal"; grid-template-rows: auto auto; align-items: start; }
+  .shop-cols .shop-info { grid-area: info; }
+  .shop-cols .shop-qr { grid-area: qr; }
+  .shop-cols .biz-cal { grid-area: cal; }
+  /* 左右の長さをそろえる：地図は少し小さく、カレンダーの枠は左の下はしまでのばして、日のマスを高くする */
+  .shop-cols .shop-map__svg { max-width: 360px; }
+  /* あまった高さは、QRの枠とカレンダーの枠で分ける（QRは枠のまん中に） */
+  .shop-cols .shop-qr { align-self: stretch; display: flex; flex-direction: column; }
+  .shop-cols .shop-qr .qr-box { margin-block: auto; }
+  .shop-cols .biz-cal { align-self: stretch; display: flex; flex-direction: column; }
+  .shop-cols .biz-cal__table { flex: 1 1 auto; max-width: none; }
+  .shop-cols .biz-cal__table td { height: auto; min-height: 2.4rem; }
+  .shop-cols .biz-cal__legend { margin-top: 0.75rem; }
   .btn-row { grid-template-columns: repeat(2, max-content); }
   .hero { padding: 2rem 1.75rem; }
   .hero h1 { font-size: clamp(1.35rem, 2.5vw, 1.7rem); }
@@ -1473,8 +1487,6 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .m-note rect { fill: #fff; stroke: var(--wood); stroke-width: 1.5; }
 .m-note-text { font-size: 11.5px; }
 
-.biz-cal { margin-top: 1.25rem; }
-.biz-cal__title { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .biz-cal__table { width: 100%; max-width: 420px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; text-align: center; }
 .biz-cal__table th { font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0; color: var(--ink-soft); }
 .biz-cal__table th:first-child { color: #a4161a; }
@@ -1486,3 +1498,5 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .biz-cal__table td.is-today .biz-cal__d { border: 2.5px solid var(--crust); font-weight: 800; }
 .biz-cal__legend { margin: 0.5rem 0 0; font-size: 0.85rem; }
 .biz-cal__swatch { display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.25em; vertical-align: -0.1em; border-radius: 3px; background: #e3cfae; border: 1px solid #c9a879; }
+.info-list .nb, .biz-cal__legend .nb { display: inline-block; } /* 「かけないでください」などを1つのまとまりで折り返す */
+.url-text__part { display: inline-block; max-width: 100%; } /* URLは「…github.io/」と「korokke-shop/」の間で折り返す */
