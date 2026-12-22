@@ -63,18 +63,15 @@
         <div class="form-group phone-area" id="tel-area">
           <label for="tel" id="tel-label">お電話番号<span class="req">必須</span></label>
           <span class="hint" id="tel-hint">家の電話（10けた）は、最後の四角を空けたままで大丈夫です。<span class="nb">例：090-1234-5678</span></span>
-          <div class="phone-area__row">
-            <div class="digits digits--phone" role="group" aria-labelledby="tel-label">
+          <div class="digits digits--phone" role="group" aria-labelledby="tel-label">
                 <span class="digits__grp"><input type="text" id="tel" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="tel" aria-label="お電話番号の1けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-2" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の2けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-3" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の3けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><span class="digits__dash" aria-hidden="true">－</span></span>
                 <span class="digits__grp"><input type="text" id="tel-4" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の4けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-5" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の5けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-6" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の6けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-7" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の7けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><span class="digits__dash" aria-hidden="true">－</span></span>
                 <span class="digits__grp"><input type="text" id="tel-8" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の8けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-9" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の9けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-10" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の10けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"><input type="text" id="tel-11" class="digit" data-digit="phone" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="お電話番号の11けた目" data-error="tel-error" aria-describedby="tel-hint tel-error"></span>
-            </div>
-            <div class="digit-area__btns">
-              <button type="button" class="btn btn--ghost digit-btn" data-digit-del>1つ消す</button>
-              <button type="button" class="btn btn--ghost digit-btn" data-digit-clear>全部消す</button>
-            </div>
           </div>
           <p class="field-error" id="tel-error" hidden></p>
+          <div class="digit-area__btns">
+            <button type="button" class="btn btn--ghost digit-btn" data-digit-del><span aria-hidden="true">←</span> 1つ消す</button>
+          </div>
         </div>
         <p class="note form-privacy">お名前とお電話番号は、ご予約の確認・ご連絡と、不正なご予約の防止に使います。</p>
         <button type="submit" class="btn btn--block">カードをつくる</button>
