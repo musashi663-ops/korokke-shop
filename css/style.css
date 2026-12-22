@@ -1337,3 +1337,17 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 .reserve-list--qr .reserve-list__no,
 .reserve-list--qr .reserve-list__when { display: block; }
 .reserve-list--qr .reserve-list__when { margin-top: 0.5rem; }
+
+/* ---------- カード番号の2つの欄（□ － □□□□）：マイページ・予約ページのカードNo参照 ---------- */
+.cardno { display: flex; align-items: center; gap: 0.5rem; }
+.cardno input[type="text"] {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding-left: 0.4rem;
+  padding-right: 0.2rem; /* 字間のぶん、右を少しへらしてまん中に見せる */
+}
+.cardno .cardno__a { width: 3.4rem; flex: none; }
+.cardno .cardno__b { width: 8.2rem; flex: none; }
+.cardno__dash { font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }

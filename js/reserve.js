@@ -161,14 +161,6 @@
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .replace(/[\s\u3000\-‐－―ー−‑–—()（）]/g, "");
   }
-  // カード番号：全角・すき間をそろえ、ハイフンのなかまは「-」に。5けたの数字だけなら「3-7284」の形にする
-  function normalizeNo(v) {
-    var x = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
-      .replace(/[\s\u3000]/g, "").replace(/[‐－―ー−‑–—]/g, "-");
-    if (/^\d{5}$/.test(x)) x = x.charAt(0) + "-" + x.slice(1);
-    return x;
-  }
-
   // ---------- 入力チェック ----------
   function checkDate() {
     var v = dateInput.value;
@@ -223,7 +215,7 @@
   // エラーを出す（言葉のまとまりで折り返して、最後の1〜2文字がこぼれないように）
   function setErr(field, msg) {
     H.setError(field, msg);
-    if (msg) H.phraseWrap(document.getElementById(field.id + "-error"));
+    if (msg) H.phraseWrap(document.getElementById(field.getAttribute("data-error") || field.id + "-error"));
   }
   function showAlert(el, msg) {
     H.showFormAlert(el, msg);
@@ -401,6 +393,15 @@
   }
 
   // ---------- カードNo参照（5回まちがえたら、少しの間止める） ----------
+  var cardNo = null;
+  // カード番号のまちがいを出す。まちがっている欄だけに印をつける
+  function checkCardNo() {
+    var r = cardNo.check(SAMPLE_NO);
+    H.setError(cardNo.a, "");
+    H.setError(cardNo.b, "");
+    if (r.msg) setErr(r.el, r.msg);
+    return r.msg;
+  }
   var lockTimer = null;
   function lockLeft() {
     var l = H.load(LOCK_KEY, { fails: 0, until: 0 });
@@ -425,20 +426,16 @@
     lockTimer = setTimeout(showLock, 1000);
   }
   function memberLookup() {
-    var noInput = document.getElementById("m-no");
     var t4Input = document.getElementById("m-tel4");
     var box = document.getElementById("member-alert");
     if (lockLeft()) { showLock(); return; }
-    noInput.value = normalizeNo(noInput.value);
+    var no = cardNo.value();
     t4Input.value = toDigits(t4Input.value);
-    var no = noInput.value, t4 = t4Input.value;
-    var e1 = !no ? "カード番号を入れてください（例：3-7284）。"
-      : !/^[1-9]-\d{4}$/.test(no) ? "カード番号は「数字1けた-数字4けた」の形で入れてください（例：3-7284）。"
-      : no === SAMPLE_NO ? "1-0001 は見本の番号です。お手元のカードの番号を入れてください。" : "";
+    var t4 = t4Input.value;
+    var e1 = checkCardNo();
     var e2 = !t4 ? "お電話番号の下4けたを入れてください（例：5678）。"
       : /[^0-9]/.test(t4) ? "お電話番号の下4けたは、数字で入れてください（例：5678）。"
       : t4.length !== 4 ? "お電話番号の最後の4けただけを入れてください（今は" + t4.length + "けた）。" : "";
-    setErr(noInput, e1);
     setErr(t4Input, e2);
     if (e1 || e2) { showAlert(box, ""); H.focusFirstError(document.getElementById("member-inputs")); return; }
     var members = H.load(MEMBERS_KEY, {});
@@ -480,7 +477,7 @@
     member = null;
     document.getElementById("member-ok").hidden = true;
     document.getElementById("member-inputs").hidden = false;
-    document.getElementById("m-no").value = "";
+    cardNo.clear();
     document.getElementById("m-tel4").value = "";
     document.getElementById("m-no").focus();
   }
@@ -577,7 +574,12 @@
     });
     // カードNo参照
     document.getElementById("member-btn").addEventListener("click", memberLookup);
-    ["m-no", "m-tel4"].forEach(function (id) {
+    // カード番号は「□ － □□□□」の2つの欄（1けた入れたら右へ、4けた入れたらお電話番号の下4けたへ）
+    cardNo = H.cardNoBoxes(document.getElementById("m-no"), document.getElementById("m-no-b"), document.getElementById("m-tel4"));
+    document.getElementById("m-no").parentNode.addEventListener("cardno-change", function () {
+      if (cardNo.a.getAttribute("aria-invalid") || cardNo.b.getAttribute("aria-invalid")) checkCardNo();
+    });
+    ["m-no", "m-no-b", "m-tel4"].forEach(function (id) {
       document.getElementById(id).addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); memberLookup(); }
       });

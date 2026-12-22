@@ -48,9 +48,13 @@
         <form id="login-form" class="card mypage-login" novalidate>
           <p class="form-alert" id="form-alert" role="alert" hidden></p>
           <div class="form-group">
-            <label for="card-no">カード番号<span class="req">必須</span></label>
-            <span class="hint" id="card-no-hint">カードの裏に書いてある番号です。<span class="nb">例：3-7284</span></span>
-            <input type="text" id="card-no" name="cardNo" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="card-no-hint card-no-error" required>
+            <label for="card-no" id="card-no-label">カード番号<span class="req">必須</span></label>
+            <span class="hint" id="card-no-hint">カードの裏に書いてある番号です。左に1けた、右に4けたを入れてください。<span class="nb">例：3-7284</span></span>
+            <div class="cardno" role="group" aria-labelledby="card-no-label">
+              <input type="text" id="card-no" class="cardno__a" name="cardNo1" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の1けた目" data-error="card-no-error" aria-describedby="card-no-hint card-no-error" required>
+              <span class="cardno__dash" aria-hidden="true">－</span>
+              <input type="text" id="card-no-b" class="cardno__b" name="cardNo2" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の後ろ4けた" data-error="card-no-error" aria-describedby="card-no-hint card-no-error" required>
+            </div>
             <p class="field-error" id="card-no-error" hidden></p>
           </div>
           <div class="form-group">

@@ -297,7 +297,87 @@
     });
   }
 
+  // ---------- カード番号の2つの欄（□ － □□□□）：マイページと予約ページの「カードNo参照」で使う ----------
+  // a：1けた目の欄、b：後ろ4けたの欄、next：その次の欄（お電話番号の下4けた）
+  function halfDigits(v) {
+    return String(v || "")
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[^0-9]/g, "");
+  }
+  function cardNoBoxes(a, b, next) {
+    function caretEnd(el) {
+      el.focus();
+      try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { /* なにもしない */ }
+    }
+    // 「3-7284」「37284」「３－７２８４」などを、2つの欄に分けて入れる
+    function putAll(text) {
+      var d = halfDigits(text);
+      a.value = d.charAt(0);
+      b.value = d.slice(1, 5);
+      if (b.value.length === 4 && next) caretEnd(next);
+      else caretEnd(a.value ? b : a);
+      fire();
+    }
+    function fire() {
+      [a, b].forEach(function (el) { el.dispatchEvent(new CustomEvent("cardno-change", { bubbles: true })); });
+    }
+    function onA(e) {
+      if (e && e.isComposing) return; // 日本語の変換中は待つ
+      var d = halfDigits(a.value);
+      if (d.length > 1) { putAll(d + b.value); return; }
+      a.value = d;
+      if (d) caretEnd(b);
+      fire();
+    }
+    function onB(e) {
+      if (e && e.isComposing) return;
+      var d = halfDigits(b.value);
+      b.value = d.slice(0, 4);
+      if (d.length >= 4 && next && document.activeElement === b) caretEnd(next);
+      fire();
+    }
+    a.addEventListener("input", onA);
+    b.addEventListener("input", onB);
+    a.addEventListener("compositionend", function () { onA(); });
+    b.addEventListener("compositionend", function () { onB(); });
+    [a, b].forEach(function (el) {
+      el.addEventListener("paste", function (e) {
+        var t = (e.clipboardData || window.clipboardData).getData("text");
+        if (halfDigits(t).length >= 2) { e.preventDefault(); putAll(t); }
+      });
+    });
+    // 空の欄で消すキー（Backspace）を押すと、前の欄へもどる
+    function back(from, to) {
+      from.addEventListener("keydown", function (e) {
+        if (e.key === "Backspace" && from.value === "" && !e.isComposing) { e.preventDefault(); caretEnd(to); }
+      });
+    }
+    back(b, a);
+    if (next) back(next, b);
+    return {
+      value: function () {
+        a.value = halfDigits(a.value).slice(0, 1);
+        b.value = halfDigits(b.value).slice(0, 4);
+        return a.value + "-" + b.value;
+      },
+      // まちがいの説明と、まちがっている欄を返す（まちがいがなければ msg は ""）
+      check: function (sampleNo) {
+        var x = a.value, y = b.value;
+        if (!x && !y) return { msg: "カード番号を入れてください（例：3-7284）。", el: a };
+        if (!x) return { msg: "カード番号の左の欄に、1けた目の数字を入れてください（例：3-7284 の「3」）。", el: a };
+        if (x === "0") return { msg: "カード番号の1けた目は、1〜9の数字です。", el: a };
+        if (y.length !== 4) return { msg: "カード番号の右の欄には、4けたの数字を入れてください（今は" + y.length + "けた）。", el: b };
+        if (sampleNo && x + "-" + y === sampleNo) return { msg: sampleNo + " は見本の番号です。お手元のカードの番号を入れてください。", el: a };
+        return { msg: "", el: null };
+      },
+      clear: function () { a.value = ""; b.value = ""; },
+      a: a,
+      b: b
+    };
+  }
+
   window.Hokuhoku = {
+    cardNoBoxes: cardNoBoxes,
     SHOP: SHOP,
     FRY_TIMES: FRY_TIMES,
     MENU: MENU,
