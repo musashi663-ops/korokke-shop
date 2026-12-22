@@ -1352,28 +1352,38 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 }
 .digits__dash { flex: none; padding: 0 0.1rem; font-size: 1.3rem; font-weight: 700; color: var(--ink-soft); }
 .digit-area__fields .form-group:last-child { margin-bottom: 0.75rem; }
-.digit-area__btns { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-.digit-area__btns .digit-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.4rem 0.6rem; font-size: 0.95rem; white-space: nowrap; }
-/* 広い画面：ボタンは四角のすぐ右に、たてに2つ */
-@media (min-width: 560px) {
-  .digit-area { display: grid; grid-template-columns: 17.5rem auto; justify-content: start; column-gap: 1.25rem; align-items: center; }
-  .digit-area__btns { flex-direction: column; margin-bottom: 0; }
-  .digit-area__btns .digit-btn { flex: none; width: 7.5em; }
-}
+/* 「← 1つ消す」ボタン：四角の下に置く */
+.digit-area__btns { display: flex; margin: 0.25rem 0 1rem; }
+.digit-area__btns .digit-btn { flex: none; min-height: 44px; padding: 0.4rem 1.1rem; font-size: 0.95rem; white-space: nowrap; }
+.phone-area .digit-area__btns { margin: 0.6rem 0 0; }
 
-/* ---------- お電話番号の四角11こ（□□□ － □□□□ － □□□□）----------
-   3つのまとまりごとに折り返す（せまいスマホは2〜3行、広い画面は1行）。四角は指で押せる大きさを保つ */
+/* ---------- お電話番号の四角11こ（□□□－□□□□－□□□□）----------
+   どの幅でも折り返さず1行に並べる。せまいときは、四角と字を幅に合わせて小さくする */
 .phone-area { container-type: inline-size; }
-.digits--phone { flex-wrap: wrap; row-gap: 0.5rem; column-gap: 0; }
-.digits__grp { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.3rem; white-space: nowrap; }
-.digits--phone input.digit { flex: none; width: 2.55rem; min-width: 0; }
-.phone-area__row .digit-area__btns { margin: 0.75rem 0 0; }
-/* 広いとき：ボタンは四角のすぐ右に、たてに2つ（四角は入るだけ並べて、まとまりごとに折り返す） */
-@container (min-width: 21.5rem) {
-  .phone-area__row { display: flex; align-items: center; gap: 1.25rem; }
-  .phone-area__row .digits--phone { flex: 0 1 auto; min-width: 0; max-width: 23.8rem; } /* 2行のときも、ボタンを四角のすぐ右に */
-  .phone-area__row .digit-area__btns { flex: none; flex-direction: column; margin: 0; }
-  .phone-area__row .digit-area__btns .digit-btn { flex: none; width: 7em; }
+.digits--phone { flex-wrap: nowrap; gap: 3px; }
+.digits__grp { display: contents; }          /* まとまりの箱はなくして、四角とハイフンを1列に並べる */
+.digits--phone input.digit {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 2.6rem;
+  width: auto;
+  min-height: 2.9rem;
+  font-size: clamp(1rem, 5.4cqi, 1.4rem);
+  border-radius: 6px;
+}
+/* ハイフンは細い線にして、四角に幅をゆずる（文字の「－」は読み上げないので、見た目だけ） */
+.digits--phone .digits__dash {
+  flex: none; position: relative;
+  width: clamp(8px, 2.6cqi, 1rem); height: 1em;
+  padding: 0; font-size: 1rem; color: transparent; overflow: hidden;
+}
+.digits--phone .digits__dash::before {
+  content: ""; position: absolute; left: 1px; right: 1px; top: 50%;
+  height: 2px; margin-top: -1px; border-radius: 1px; background: var(--ink-soft);
+}
+/* いちばんせまいとき（スマホ幅320px前後）は、カードの内側の余白に少しはみ出して、四角を広くとる */
+@container (max-width: 19rem) {
+  .digits--phone { margin-inline: -0.75rem; gap: 2px; }
 }
 
 /* ---------- ▼テスト用リセットボタン（テストが終わったら、ここから下の「テスト用」の所をまとめて消す）---------- */
