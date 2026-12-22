@@ -1361,6 +1361,21 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
   .digit-area__btns .digit-btn { flex: none; width: 7.5em; }
 }
 
+/* ---------- お電話番号の四角11こ（□□□ － □□□□ － □□□□）----------
+   3つのまとまりごとに折り返す（せまいスマホは2〜3行、広い画面は1行）。四角は指で押せる大きさを保つ */
+.phone-area { container-type: inline-size; }
+.digits--phone { flex-wrap: wrap; row-gap: 0.5rem; column-gap: 0; }
+.digits__grp { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.3rem; white-space: nowrap; }
+.digits--phone input.digit { flex: none; width: 2.55rem; min-width: 0; }
+.phone-area__row .digit-area__btns { margin: 0.75rem 0 0; }
+/* 広いとき：ボタンは四角のすぐ右に、たてに2つ（四角は入るだけ並べて、まとまりごとに折り返す） */
+@container (min-width: 21.5rem) {
+  .phone-area__row { display: flex; align-items: center; gap: 1.25rem; }
+  .phone-area__row .digits--phone { flex: 0 1 auto; min-width: 0; max-width: 23.8rem; } /* 2行のときも、ボタンを四角のすぐ右に */
+  .phone-area__row .digit-area__btns { flex: none; flex-direction: column; margin: 0; }
+  .phone-area__row .digit-area__btns .digit-btn { flex: none; width: 7em; }
+}
+
 /* ---------- ▼テスト用リセットボタン（テストが終わったら、ここから下の「テスト用」の所をまとめて消す）---------- */
 .site-nav li.site-nav__test { margin-left: 0.6rem; }
 .test-reset-btn {
