@@ -149,7 +149,40 @@
   }
 
 
+  // ---------- 今月の営業日のカレンダー（水曜は定休日、今日に丸）----------
+  // 「今日」は H.currentDay()（?date=2027-04-01 のような確認用の日付にも合わせる）
+  var CLOSED_WDAY = 3; // 水曜
+  function renderCalendar() {
+    var body = document.getElementById("biz-cal-body");
+    if (!body) return;
+    var day = H.currentDay();
+    var y = day.y, m = day.m;
+    document.getElementById("biz-cal-title").textContent = y + "年" + m + "月の営業日";
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var html = "";
+    var cell = 0;
+    for (var r = 0; cell < first + days; r++) {
+      html += "<tr>";
+      for (var c = 0; c < 7; c++, cell++) {
+        var d = cell - first + 1;
+        if (d < 1 || d > days) { html += '<td class="is-empty"></td>'; continue; }
+        var cls = [];
+        var label = m + "月" + d + "日";
+        if (c === CLOSED_WDAY) { cls.push("is-closed"); label += "、定休日"; }
+        if (d === day.d) { cls.push("is-today"); label += "、今日"; }
+        html += '<td' + (cls.length ? ' class="' + cls.join(" ") + '"' : "") +
+          (cls.length ? ' aria-label="' + label + '"' : "") +
+          (d === day.d ? ' aria-current="date"' : "") +
+          '><span class="biz-cal__d">' + d + "</span></td>";
+      }
+      html += "</tr>";
+    }
+    body.innerHTML = html;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    renderCalendar();
     renderFry();
     renderStatus();
     renderMenu();

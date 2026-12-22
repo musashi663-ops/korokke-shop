@@ -216,6 +216,81 @@
           <div><dt>電話</dt><dd>000-0000-0000<br><small>（架空の番号です。かけないでください）</small></dd></div>
           <div><dt>行き方</dt><dd>ころも駅 南口から歩いて3分。商店街の、木の看板が目じるしです。</dd></div>
         </dl>
+        <!-- 地図（架空の住所なので、手描き風の絵の地図） -->
+        <figure class="shop-map">
+          <svg class="shop-map__svg" viewBox="0 0 300 320" role="img" aria-labelledby="map-title map-desc" focusable="false">
+            <title id="map-title">ころも駅からお店までの地図（絵）</title>
+            <desc id="map-desc">ころも駅の南口を出て、駅前通りを南へ歩き、あげたて商店街を東へ曲がると、通りの北側に、ばぁばのコロッケ屋があります。お店の向かいは郵便局です。南口から歩いて3分（約200m）。駅前通りの東どなりには、ひだまり公園があります。</desc>
+            <defs>
+              <filter id="m-hand" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+                <feDisplacementMap in="SourceGraphic" scale="2.4"/>
+              </filter>
+            </defs>
+            <rect class="m-ground" x="0" y="0" width="300" height="320" rx="10"/>
+            <g filter="url(#m-hand)">
+              <!-- 線路（ころも線） -->
+              <g class="m-ties"><path d="M6 16v12"/><path d="M18 16v12"/><path d="M30 16v12"/><path d="M42 16v12"/><path d="M54 16v12"/><path d="M66 16v12"/><path d="M78 16v12"/><path d="M90 16v12"/><path d="M102 16v12"/><path d="M114 16v12"/><path d="M126 16v12"/><path d="M138 16v12"/><path d="M150 16v12"/><path d="M162 16v12"/><path d="M174 16v12"/><path d="M186 16v12"/><path d="M198 16v12"/><path d="M210 16v12"/><path d="M222 16v12"/><path d="M234 16v12"/><path d="M246 16v12"/><path d="M258 16v12"/><path d="M270 16v12"/><path d="M282 16v12"/><path d="M294 16v12"/></g>
+              <path class="m-rail" d="M0 18.5H300M0 25.5H300"/>
+              <!-- ころも駅と南口 -->
+              <path class="m-station" d="M30 40h90v32h-90z"/>
+              <path class="m-roof" d="M26 41l49-9 49 9"/>
+              <!-- 駅前通り・あげたて商店街 -->
+              <path class="m-road" d="M62 72h26v246h-26z"/>
+              <path class="m-road" d="M88 194h212v30h-212z"/>
+              <!-- ひだまり公園 -->
+              <path class="m-park" d="M94 84h68v82h-68z"/>
+              <g><g class="m-tree"><path d="M110 107v7" class="m-trunk"/><circle cx="110" cy="100" r="8"/></g><g class="m-tree"><path d="M132 101v5" class="m-trunk"/><circle cx="132" cy="96" r="6"/></g><g class="m-tree"><path d="M148 118v6" class="m-trunk"/><circle cx="148" cy="112" r="7"/></g><g class="m-tree"><path d="M112 133v5" class="m-trunk"/><circle cx="112" cy="128" r="6"/></g><g class="m-tree"><path d="M140 145v7" class="m-trunk"/><circle cx="140" cy="138" r="8"/></g></g>
+              <!-- 商店街のお店（両側） -->
+              <path class="m-bld" d="M100 176h18v16h-18z"/><path class="m-awning" d="M100 187h18"/><path class="m-bld" d="M122 176h18v16h-18z"/><path class="m-awning" d="M122 187h18"/><path class="m-bld" d="M146 176h18v16h-18z"/><path class="m-awning" d="M146 187h18"/><path class="m-bld" d="M172 176h18v16h-18z"/><path class="m-awning" d="M172 187h18"/><path class="m-bld" d="M252 176h18v16h-18z"/><path class="m-awning" d="M252 187h18"/><path class="m-bld" d="M274 176h18v16h-18z"/><path class="m-awning" d="M274 187h18"/>
+              <path class="m-bld" d="M100 226h18v16h-18z"/><path class="m-awning" d="M100 237h18"/><path class="m-bld" d="M122 226h18v16h-18z"/><path class="m-awning" d="M122 237h18"/><path class="m-bld" d="M146 226h18v16h-18z"/><path class="m-awning" d="M146 237h18"/><path class="m-bld" d="M172 226h18v16h-18z"/><path class="m-awning" d="M172 237h18"/><path class="m-bld" d="M252 226h18v16h-18z"/><path class="m-awning" d="M252 237h18"/><path class="m-bld" d="M274 226h18v16h-18z"/><path class="m-awning" d="M274 237h18"/>
+              <!-- ばぁばのコロッケ屋 -->
+              <path class="m-koro" d="M196 162h48v30h-48z"/>
+              <path class="m-koro-roof" d="M192 163l28-9 28 9"/>
+              <!-- 郵便局 -->
+              <path class="m-post" d="M196 226h48v32h-48z"/>
+              <!-- 北の矢印 -->
+              <path class="m-north" d="M282 76V46M274 56l8-12 8 12"/>
+            </g>
+            <!-- 木の看板 -->
+            <rect class="m-sign" x="201" y="168" width="38" height="13" rx="2"/>
+            <text class="m-sign-text" x="220" y="177.6" text-anchor="middle">コロッケ</text>
+            <!-- 南口からお店までの道すじ（点線） -->
+            <path class="m-route" d="M75 76V216H220V194"/>
+            <circle class="m-start" cx="75" cy="76" r="3.4"/>
+            <!-- ピン -->
+            <path class="m-pin" d="M220 157c-7-9-11-14-11-19a11 11 0 0 1 22 0c0 5-4 10-11 19z"/>
+            <circle class="m-pin-dot" cx="220" cy="138" r="4"/>
+            <!-- 字 -->
+            <text class="m-label m-small" x="8" y="11">ころも線</text>
+            <text class="m-label m-bold" x="75" y="61" text-anchor="middle">ころも駅</text>
+            <rect class="m-exit" x="64" y="66" width="22" height="9" rx="2"/>
+            <text class="m-exit-text" x="75" y="73.3" text-anchor="middle">南口</text>
+            <text class="m-label m-road-v" text-anchor="middle" aria-hidden="true"><tspan x="75" y="248">駅</tspan><tspan x="75" y="261">前</tspan><tspan x="75" y="274">通</tspan><tspan x="75" y="287">り</tspan></text>
+            <text class="m-label m-small" x="128" y="160" text-anchor="middle">ひだまり公園</text>
+            <text class="m-label m-small" x="150" y="207" text-anchor="middle">あげたて商店街</text>
+            <text class="m-label m-shop" x="220" y="124" text-anchor="middle">ばぁばのコロッケ屋</text>
+            <text class="m-post-mark" x="220" y="243" text-anchor="middle">〒</text>
+            <text class="m-label m-tiny" x="220" y="254" text-anchor="middle">郵便局</text>
+            <text class="m-label m-north-text" x="282" y="88" text-anchor="middle">北</text>
+            <!-- 札 -->
+            <g class="m-note">
+              <rect x="98" y="270" width="196" height="42" rx="6"/>
+              <text class="m-label m-note-text" x="196" y="287" text-anchor="middle">南口から歩いて3分（約200m）</text>
+              <text class="m-label m-note-text" x="196" y="304" text-anchor="middle">郵便局の向かいです</text>
+            </g>
+          </svg>
+          <figcaption class="note">地図は絵です（架空のお店なので、本当の場所ではありません）。</figcaption>
+        </figure>
+        <!-- 今月の営業日のカレンダー（js/top.js でつくる） -->
+        <div class="biz-cal" id="biz-cal">
+          <h3 class="biz-cal__title" id="biz-cal-title">今月の営業日</h3>
+          <table class="biz-cal__table" aria-labelledby="biz-cal-title">
+            <thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col" class="is-closed-col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead>
+            <tbody id="biz-cal-body"></tbody>
+          </table>
+          <p class="biz-cal__legend"><span class="nb"><span class="biz-cal__swatch" aria-hidden="true"></span>色＝定休日（水曜）</span>／<span class="nb">○＝今日</span></p>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="qr-title">
