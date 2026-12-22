@@ -681,8 +681,8 @@ select[aria-invalid="true"] {
   .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
   .menu-grid--season { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-  /* トップの下：左は「場所と営業時間」（地図まで）、右はQRの枠と「今月の営業日」の枠 */
-  .shop-cols { grid-template-areas: "info qr" "info cal"; grid-template-rows: auto auto; align-items: start; }
+  /* トップの下：左は「場所と営業時間」（地図まで）、右は上に「今月の営業日」、下にQRの枠 */
+  .shop-cols { grid-template-areas: "info cal" "info qr"; grid-template-rows: auto auto; align-items: start; }
   .shop-cols .shop-info { grid-area: info; }
   .shop-cols .shop-qr { grid-area: qr; }
   .shop-cols .biz-cal { grid-area: cal; }
