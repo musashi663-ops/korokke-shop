@@ -53,7 +53,7 @@
     var no;
     do {
       no = (1 + randomInt(9)) + "-" + H.pad2(randomInt(100)) + H.pad2(randomInt(100)); // 1けた目は1〜9
-    } while (members[no] || no === SAMPLE.no);
+    } while (members[no] || no === SAMPLE.no || H.RESERVED_MEMBER_NOS.indexOf(no) >= 0); // 見本・確認用の番号は出さない
     return no;
   }
 

@@ -118,6 +118,22 @@
     }
   }
 
+  // ---- 確認用のカード：どのブラウザでもすぐ試せるように、最初から入れておく ----
+  // マイページ・予約ページの「カードNo参照」で「2－2222」と「2222」を入れると使える
+  var DEMO_MEMBER = { no: "2-2222", name: "にせい", tel: "22222222222", stamps: 0, demo: true };
+  // 本物のカード番号としては出さない番号（1-0001 は見本、2-2222 は確認用）
+  var RESERVED_MEMBER_NOS = ["1-0001", DEMO_MEMBER.no];
+  (function addDemoMember() {
+    var members = load("hokuhoku.members", {});
+    if (!members || typeof members !== "object" || Array.isArray(members)) return; // こわれたデータには手をつけない
+    if (members[DEMO_MEMBER.no]) return; // もうあれば、そのまま（ほかのカードや予約も消さない）
+    members[DEMO_MEMBER.no] = {
+      no: DEMO_MEMBER.no, name: DEMO_MEMBER.name, tel: DEMO_MEMBER.tel, stamps: DEMO_MEMBER.stamps,
+      demo: true, createdAt: new Date().toISOString()
+    };
+    save("hokuhoku.members", members);
+  })();
+
   // ---- 表示の手伝い ----
   function yen(n) {
     return n.toLocaleString("ja-JP") + "円";
@@ -377,6 +393,8 @@
   }
 
   window.Hokuhoku = {
+    DEMO_MEMBER: DEMO_MEMBER,
+    RESERVED_MEMBER_NOS: RESERVED_MEMBER_NOS,
     cardNoBoxes: cardNoBoxes,
     SHOP: SHOP,
     FRY_TIMES: FRY_TIMES,
