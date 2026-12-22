@@ -4,6 +4,8 @@
   "use strict";
   var H = window.Hokuhoku;
   var MEMBERS_KEY = "hokuhoku.members"; // カード番号 → { no, name, tel, stamps, createdAt }
+  // 入力前に見せる見本のカード。1-0001 は見本だけに使い、本物のカード番号としては出さない
+  var SAMPLE = { name: "じいじ", no: "1-0001", stamps: 0 };
   var STAMPS = 20;
   var NAME_MAX = 20;
 
@@ -51,7 +53,7 @@
     var no;
     do {
       no = (1 + randomInt(9)) + "-" + H.pad2(randomInt(100)) + H.pad2(randomInt(100)); // 1けた目は1〜9
-    } while (members[no]);
+    } while (members[no] || no === SAMPLE.no);
     return no;
   }
 
@@ -91,9 +93,7 @@
     H.renderQR(document.getElementById("pc-qr"), H.SHOP.siteUrl, "ばぁばのコロッケ屋のサイト " + H.SHOP.siteUrl + " のQRコード");
     renderStamps(document.getElementById("stamps-left"), 1, 10, m.stamps || 0);
     renderStamps(document.getElementById("stamps-right"), 11, STAMPS, m.stamps || 0);
-    var nameEl = document.querySelector(".pcard__name");
-    fitName(nameEl);
-    window.addEventListener("resize", function () { fitName(nameEl); });
+    fitName(document.querySelector(".pcard__name"));
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -103,6 +103,10 @@
     var telInput = document.getElementById("tel");
     // 説明の文が、最後に1〜2文字だけ次の行にこぼれないようにする（js/common.js）
     H.phraseWrap(document.querySelector("main .narrow"));
+
+    // 入力前は、見本のカードを出しておく（PCは入力欄の横、スマホは入力欄の下）
+    showCard(SAMPLE);
+    window.addEventListener("resize", function () { fitName(document.querySelector(".pcard__name")); });
 
     // 入力欄からはなれたときに、そろえた形に書きかえる（打っている途中は、日本語の変換をじゃましないよう何もしない）
     // 「カードをつくる」ボタンを押したときは、ここではエラーを出さない
@@ -151,10 +155,15 @@
         return;
       }
 
-      form.hidden = true;
-      document.getElementById("form-lead").hidden = true;
+      // 入力欄をしまい、見本を本物のカードに切りかえる（「見本」の表示も消す）
+      document.getElementById("form-view").hidden = true;
+      document.getElementById("pcard-layout").classList.add("is-done");
       var done = document.getElementById("done-view");
-      done.hidden = false;
+      done.classList.remove("is-sample");
+      document.getElementById("sample-title").hidden = true;
+      document.getElementById("done-head").hidden = false;
+      document.getElementById("done-btns").hidden = false;
+      done.setAttribute("aria-labelledby", "done-title");
       showCard(m);
       H.phraseWrap(done.querySelector(".pcard-done__head"));
       window.scrollTo(0, 0);

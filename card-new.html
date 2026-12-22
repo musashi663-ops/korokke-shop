@@ -44,7 +44,8 @@
   </header>
 
   <main id="main">
-    <div class="narrow">
+    <div class="pcard-layout" id="pcard-layout">
+    <div class="narrow pcard-layout__form" id="form-view">
       <h1>ポイントカードをつくる</h1>
       <p class="lead" id="form-lead">お名前とお電話番号を入れると、その場でカードをお作りします。</p>
 
@@ -58,7 +59,7 @@
         </div>
         <div class="form-group">
           <label for="tel">お電話番号<span class="req">必須</span></label>
-          <span class="hint" id="tel-hint">ハイフンはあってもなくても大丈夫です。例：090-1234-5678</span>
+          <span class="hint" id="tel-hint">ハイフンはあってもなくても大丈夫です。<span class="nb">例：090-1234-5678</span></span>
           <input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="numeric" maxlength="20" aria-describedby="tel-hint tel-error" required>
           <p class="field-error" id="tel-error" hidden></p>
         </div>
@@ -67,8 +68,10 @@
       </form>
     </div>
 
-    <section id="done-view" class="pcard-done" hidden aria-labelledby="done-title">
-      <div class="narrow pcard-done__head">
+    <!-- 入力前は「見本」のカード（じいじ さま・1-0001）。つくったあとは、入れた名前と本物の番号のカードに変わる -->
+    <section id="done-view" class="pcard-done is-sample" aria-labelledby="sample-title">
+      <h2 class="pcard-sample__title" id="sample-title">できあがるカードの見本</h2>
+      <div class="narrow pcard-done__head" id="done-head" hidden>
         <h2 id="done-title" tabindex="-1">カードができました</h2>
         <p><span id="done-name"></span> さまの<span class="ph">カード番号は</span><span class="ph"><strong class="pcard-done__no" id="done-no"></strong> です。</span></p>
         <p class="note">カード番号は、メモをするか、この画面を残しておいてください。</p>
@@ -193,10 +196,11 @@
         </div><figcaption>右の面</figcaption></figure>
       </div>
 
-      <div class="btn-row pcard-done__btns">
+      <div class="btn-row pcard-done__btns" id="done-btns" hidden>
         <a class="btn btn--ghost" href="index.html">トップへもどる</a>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">

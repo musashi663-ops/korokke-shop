@@ -991,7 +991,7 @@ select[aria-invalid="true"] {
 /* ---------- ポイントカードをつくる：二つ折りのカード（名刺サイズ 91mm×55mm）---------- */
 /* カードの中の大きさは、すべて「面の幅」に対する割合（cqw）で決める。
    どの画面でも、印刷したカードを小さく・大きくしたのと同じ見た目になる */
-#card-form label .nb { display: inline-block; }
+#card-form :is(label, .hint) .nb { display: inline-block; }
 .form-privacy { margin: 0 0 1rem; }
 /* カードをつくるページの文章も、言葉の切れ目で改行する */
 #card-form :is(label, .hint, p), .pcard-done__head p, .narrow > .lead { word-break: auto-phrase; }
@@ -1128,9 +1128,44 @@ select[aria-invalid="true"] {
 }
 .pcard-done__btns { max-width: 880px; margin: 1.25rem auto 0; justify-content: center; }
 
-/* 広い画面：二つ折りを開いた形で、2つの面を横に並べる（真ん中が折り目） */
-@media (min-width: 640px) {
+/* カードを並べる場所の幅に合わせる（入力欄の横に置いたときと、つくったあとの全部の幅のときの両方） */
+.pcard-done { container: pview / inline-size; }
+/* 広いとき：二つ折りを開いた形で、2つの面を横に並べる（真ん中が折り目） */
+@container pview (min-width: 470px) {
   .pcard-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
   .pcard-face:first-child .pcard { border-radius: 2.2cqw 0 0 2.2cqw; border-right: 1px dashed #b98a55; }
   .pcard-face:last-child .pcard { border-radius: 0 2.2cqw 2.2cqw 0; border-left-color: transparent; } /* 左右の面の大きさをそろえるため、線は消して太さは残す */
+}
+
+/* ---------- カードをつくる：入力前の「見本」と、入力欄とのならび ---------- */
+body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ広さ */
+.pcard-layout__form { width: 100%; }
+.pcard-done [hidden] { display: none !important; } /* 見本のときだけ・つくったあとだけ出すもの */
+.pcard-sample__title { max-width: 880px; margin: 2rem auto 0; font-size: 1.15rem; }
+.pcard-done.is-sample .pcard-label { font-size: 0.95rem; margin-top: 0.9rem; }
+.pcard-done.is-sample .pcard-label:first-of-type { margin-top: 0.6rem; }
+/* 見本のしるし：面の左上に小さく（ふち線の上に貼ったラベルのように） */
+.pcard-done.is-sample .pcard::after {
+  content: "見本";
+  position: absolute;
+  top: 1.6cqw;
+  left: 1.6cqw;
+  padding: 0.15cqw 1.1cqw;
+  font-size: max(2.7cqw, 7.5px); /* 小さな画面でも読める大きさは残す */
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: #a0522d;
+  border-radius: 0.8cqw;
+}
+/* PC：入力欄を左、見本を右に並べる。つくったあとは、カードを広く見せる */
+@media (min-width: 960px) {
+  .pcard-layout:not(.is-done) {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+  .pcard-layout:not(.is-done) .pcard-sample__title { margin-top: 0.3rem; }
 }
