@@ -1319,4 +1319,21 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
 /* リンクの中を言葉のまとまりで区切っても、下線は全部に引く */
 .reserve a :is(.ph, .nb) { text-decoration: underline; }
 /* 「男爵いものほくほくコロッケ × 2個」の、名前と「×」の間 */
-.reserve .qty-x { margin-left: 0.3em; }
+:is(.reserve, .mypage) .qty-x { margin-left: 0.3em; }
+
+/* ---------- 予約番号だけを入れたQRコード（マイページの「今のご予約」・予約ページの「あなたのご予約」） ---------- */
+.res-qr { margin: 0.5rem 0 0.2rem; }
+.res-qr__code {
+  width: min(150px, 46vw);
+  padding: 7px;
+  background: #fff;
+  border: 1px solid #d9bf94;
+  border-radius: 10px;
+}
+.res-qr__code svg { display: block; width: 100%; height: auto; }
+.res-qr p.res-qr__show { margin: 0.4rem 0 0; font-weight: 800; color: #8a3e0c; }
+/* あなたのご予約：番号 → QR → 受け取り日時 を上から順に */
+.reserve-list--qr li { display: block; }
+.reserve-list--qr .reserve-list__no,
+.reserve-list--qr .reserve-list__when { display: block; }
+.reserve-list--qr .reserve-list__when { margin-top: 0.5rem; }

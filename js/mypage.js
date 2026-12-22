@@ -119,16 +119,23 @@
       return '<article class="mypage-res" data-no="' + e(r.no) + '">' +
         '<p class="mypage-res__when"><small>受け取り</small>' + e(dateText(r)) + '</p>' +
         '<ul class="mypage-res__items">' + (r.items || []).map(function (i) {
-          return "<li>" + e(i.name) + ' <span class="nb">× ' + e(String(i.qty)) + e(i.counter || "個") + "</span></li>";
+          return "<li>" + e(i.name) + '<span class="nb qty-x">× ' + e(String(i.qty)) + e(i.counter || "個") + "</span></li>";
         }).join("") + "</ul>" +
         (r.total ? '<p class="mypage-res__total">' + (r.count ? r.count + "点　" : "") + e(H.yen(r.total)) + '<small>（お支払いは受け取りのときです）</small></p>' : "") +
         '<p class="mypage-res__no"><small>予約番号</small><strong>' + e(r.no) + "</strong></p>" +
+        '<div class="res-qr"><div class="res-qr__code" data-qr="' + e(r.no) + '"></div>' +
+        '<p class="res-qr__show">店頭でこの画面をお見せください</p></div>' +
         (canCancel
           ? '<div class="mypage-res__act"><button type="button" class="btn btn--ghost mypage-cancel">キャンセルする</button></div>'
           : '<p class="mypage-res__tel">受け取り1時間前を過ぎたので、キャンセルは<span class="nb">お電話でご連絡ください。</span><br>' +
             '<a href="tel:00000000000">TEL 000-0000-0000</a></p>') +
         "</article>";
     }).join("");
+    // 予約番号の下に、予約番号だけを入れたQRコード（お名前・お電話番号は入れない）と「店頭でこの画面をお見せください」
+    [].forEach.call(box.querySelectorAll("[data-qr]"), function (el) {
+      var no = el.getAttribute("data-qr");
+      H.renderQR(el, no, "予約番号 " + no + " のQRコード");
+    });
   }
 
   function renderPast(now) {

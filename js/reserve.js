@@ -379,10 +379,24 @@
     return '<li><span class="reserve-list__no"><small>予約番号</small>' + e(r.no) + "</span>" +
       '<span class="reserve-list__when"><small>受け取り</small>' + e((d ? H.formatDateJa(d) : r.date) + " " + r.time) + "</span></li>";
   }
+  // あなたのご予約：予約番号の下に、予約番号だけを入れたQRコード（お名前・お電話番号は入れない）と「店頭でこの画面をお見せください」
+  function mineItemHTML(r) {
+    var e = H.escapeHTML;
+    var d = H.parseDateValue(r.date);
+    return '<li><span class="reserve-list__no"><small>予約番号</small>' + e(r.no) + "</span>" +
+      '<div class="res-qr"><div class="res-qr__code" data-qr="' + e(r.no) + '"></div>' +
+      '<p class="res-qr__show">店頭でこの画面をお見せください</p></div>' +
+      '<span class="reserve-list__when"><small>受け取り</small>' + e((d ? H.formatDateJa(d) : r.date) + " " + r.time) + "</span></li>";
+  }
   function renderMine() {
     var list = upcoming();
     var ul = document.getElementById("mine-list");
-    ul.innerHTML = list.map(resItemHTML).join("");
+    ul.innerHTML = list.map(mineItemHTML).join("");
+    [].forEach.call(ul.querySelectorAll("[data-qr]"), function (el) {
+      var no = el.getAttribute("data-qr");
+      H.renderQR(el, no, "予約番号 " + no + " のQRコード");
+    });
+    H.phraseWrap(ul);
     document.getElementById("mine").hidden = !list.length || form.hidden;
   }
 
