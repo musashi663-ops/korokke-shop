@@ -19,7 +19,7 @@
   var CANCEL_LIMIT_MS = 60 * 60 * 1000;         // キャンセルは受け取りの1時間前まで
   var STAMPS = 20;
 
-  var form, alertBox, noInput, telInput, loginBtn, lockTimer = null;
+  var form, alertBox, noInput, telInput, loginBtn, cardNo, lockTimer = null;
   var member = null;
 
   // ---------- 入力をそろえる ----------
@@ -28,20 +28,8 @@
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .replace(/[\s\u3000]/g, "");
   }
-  // カード番号：全角・すき間をそろえ、ハイフンのなかまは「-」に。5けたの数字だけなら「3-7284」の形にする
-  function normalizeNo(s) {
-    var v = toHalf(s).replace(/[‐－―ー−‑–—]/g, "-");
-    if (/^\d{5}$/.test(v)) v = v.charAt(0) + "-" + v.slice(1);
-    return v;
-  }
   function normalizeTel4(s) {
     return toHalf(s).replace(/[‐－―ー−‑–—-]/g, "");
-  }
-  function checkNo(v) {
-    if (!v) return "カード番号を入れてください（例：3-7284）。";
-    if (!/^[1-9]-\d{4}$/.test(v)) return "カード番号は「数字1けた-数字4けた」の形で入れてください（例：3-7284）。";
-    if (v === SAMPLE_NO) return "1-0001 は見本の番号です。お手元のカードの番号を入れてください。";
-    return "";
   }
   function checkTel4(v) {
     if (!v) return "お電話番号の下4けたを入れてください（例：5678）。";
@@ -51,7 +39,15 @@
   }
   function setErr(field, msg) {
     H.setError(field, msg);
-    if (msg) H.phraseWrap(document.getElementById(field.id + "-error"));
+    if (msg) H.phraseWrap(document.getElementById(field.getAttribute("data-error") || field.id + "-error"));
+  }
+  // カード番号（□ － □□□□）のまちがいを出す。まちがっている欄だけに印をつける
+  function checkCardNo() {
+    var r = cardNo.check(SAMPLE_NO);
+    H.setError(cardNo.a, "");
+    H.setError(cardNo.b, "");
+    if (r.msg) setErr(r.el, r.msg);
+    return r.msg;
   }
   function showAlert(msg) {
     H.showFormAlert(alertBox, msg);
@@ -238,6 +234,8 @@
     noInput = document.getElementById("card-no");
     telInput = document.getElementById("tel4");
     loginBtn = document.getElementById("login-btn");
+    // カード番号は「□ － □□□□」の2つの欄（1けた入れたら右へ、4けた入れたらお電話番号の下4けたへ）
+    cardNo = H.cardNoBoxes(noInput, document.getElementById("card-no-b"), telInput);
     H.phraseWrap(document.getElementById("login-view"));
 
     // 同じタブで入ったままなら、そのままマイページを出す
@@ -250,18 +248,20 @@
 
     // 「マイページに入る」を押したときは、ここではエラーを出さない（ボタンがずれて押せなくなるのを防ぐ）
     function toSubmit(e) { return e.relatedTarget && e.relatedTarget.type === "submit"; }
-    noInput.addEventListener("blur", function (e) {
-      noInput.value = normalizeNo(noInput.value);
-      if (toSubmit(e)) return;
-      if (noInput.value || noInput.getAttribute("aria-invalid")) setErr(noInput, checkNo(noInput.value));
+    [cardNo.a, cardNo.b].forEach(function (el) {
+      el.addEventListener("blur", function (e) {
+        // 2つの欄の間を移るときや、ボタンを押したときは、まだ出さない
+        if (toSubmit(e) || e.relatedTarget === cardNo.a || e.relatedTarget === cardNo.b) return;
+        if (cardNo.a.value || cardNo.b.value || cardNo.a.getAttribute("aria-invalid") || cardNo.b.getAttribute("aria-invalid")) checkCardNo();
+      });
     });
     telInput.addEventListener("blur", function (e) {
       telInput.value = normalizeTel4(telInput.value);
       if (toSubmit(e)) return;
       if (telInput.value || telInput.getAttribute("aria-invalid")) setErr(telInput, checkTel4(telInput.value));
     });
-    noInput.addEventListener("input", function () {
-      if (noInput.getAttribute("aria-invalid")) setErr(noInput, checkNo(normalizeNo(noInput.value)));
+    noInput.parentNode.addEventListener("cardno-change", function () {
+      if (cardNo.a.getAttribute("aria-invalid") || cardNo.b.getAttribute("aria-invalid")) checkCardNo();
     });
     telInput.addEventListener("input", function () {
       if (telInput.getAttribute("aria-invalid")) setErr(telInput, checkTel4(normalizeTel4(telInput.value)));
@@ -270,18 +270,19 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (lockLeft()) { showLock(); return; }
-      noInput.value = normalizeNo(noInput.value);
+      var no = cardNo.value();
       telInput.value = normalizeTel4(telInput.value);
-      var errs = [[noInput, checkNo(noInput.value)], [telInput, checkTel4(telInput.value)]];
-      var count = 0;
-      errs.forEach(function (x) { setErr(x[0], x[1]); if (x[1]) count++; });
+      var count = checkCardNo() ? 1 : 0;
+      var e2 = checkTel4(telInput.value);
+      setErr(telInput, e2);
+      if (e2) count++;
       if (count) {
         showAlert("直してほしいところが " + count + " か所あります。赤い文字の説明を見てください。");
         H.focusFirstError(form);
         return;
       }
       var all = H.load(MEMBERS_KEY, {});
-      var m = all[noInput.value];
+      var m = all[no];
       if (m && String(m.tel || "").slice(-4) === telInput.value) {
         H.save(LOCK_KEY, { fails: 0, until: 0 });
         showAlert("");

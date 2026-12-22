@@ -65,9 +65,13 @@
           <p class="hint" id="member-hint">カード番号とお電話番号の下4けたで「カードNo参照」を押すと、お名前とお電話番号が入ります。</p>
           <div id="member-inputs">
             <div class="form-group">
-              <label for="m-no">カード番号</label>
-              <span class="hint" id="m-no-hint"><span class="nb">例：3-7284</span></span>
-              <input type="text" id="m-no" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="m-no-hint m-no-error">
+              <label for="m-no" id="m-no-label">カード番号</label>
+              <span class="hint" id="m-no-hint">左に1けた、右に4けた。<span class="nb">例：3-7284</span></span>
+              <div class="cardno" role="group" aria-labelledby="m-no-label">
+                <input type="text" id="m-no" class="cardno__a" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の1けた目" data-error="m-no-error" aria-describedby="m-no-hint m-no-error">
+                <span class="cardno__dash" aria-hidden="true">－</span>
+                <input type="text" id="m-no-b" class="cardno__b" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="カード番号の後ろ4けた" data-error="m-no-error" aria-describedby="m-no-hint m-no-error">
+              </div>
               <p class="field-error" id="m-no-error" hidden></p>
             </div>
             <div class="form-group">
