@@ -320,13 +320,11 @@
       .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .replace(/[^0-9]/g, "");
   }
-  // 1けたずつの四角：カード番号5つ（□ － □□□□）と、お電話番号の下4けた4つ
-  // root の中の [data-digit="card"]（5つ）と [data-digit="tel"]（4つ）の欄、
-  // [data-digit-del]（1つ消す）と [data-digit-clear]（全部消す）のボタンを使う
-  function digitBoxes(root) {
-    var card = [].slice.call(root.querySelectorAll('[data-digit="card"]'));
-    var tel = [].slice.call(root.querySelectorAll('[data-digit="tel"]'));
-    var all = card.concat(tel);
+  // ---- 1けたずつの四角（共通の動き）----
+  // all：四角の欄（順番どおり）。pasteStart(i, digits) → { start, digits }：貼り付けた数字を、どの四角から入れるか
+  // 1けた打つと次の四角へ／空の四角で Backspace を押すと前へ／貼り付けは四角に分けて入る／
+  // root の中の [data-digit-del]（1つ消す）と [data-digit-clear]（全部消す）のボタンも動かす
+  function wireBoxes(root, all, pasteStart) {
     function fire() { root.dispatchEvent(new CustomEvent("digits-change", { bubbles: true })); }
     function go(i) {
       var el = all[Math.max(0, Math.min(all.length - 1, i))];
@@ -369,15 +367,12 @@
         else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); go(i - 1); }
         else if (e.key === "ArrowRight" && i < all.length - 1) { e.preventDefault(); go(i + 1); }
       });
-      // 「3-7284」「37284」「３－７２８４」や、電話の4けたを貼ると、四角に分けて入る
       el.addEventListener("paste", function (e) {
-        var d = halfDigits((e.clipboardData || window.clipboardData).getData("text"));
-        if (!d) { e.preventDefault(); return; }
         e.preventDefault();
-        var start = i;
-        if (i < card.length && d.length >= card.length) start = 0;                       // カード番号をまるごと
-        else if (i >= card.length && d.length >= tel.length) { start = card.length; d = d.slice(-tel.length); } // 電話は最後の4けた
-        putFrom(start, d);
+        var d = halfDigits((e.clipboardData || window.clipboardData).getData("text"));
+        if (!d) return;
+        var r = pasteStart(i, d);
+        putFrom(r.start, r.digits);
       });
     });
     var del = root.querySelector("[data-digit-del]");
@@ -389,11 +384,60 @@
       }
       all[0].focus();
     });
-    // 全部消す：カード番号と電話の四角を空にして、最初の四角に移る
+    // 全部消す：四角をすべて空にして、最初の四角に移る
     if (clr) clr.addEventListener("click", function () {
       all.forEach(function (el) { el.value = ""; });
       all[0].focus();
       fire();
+    });
+    return { putFrom: putFrom, fire: fire };
+  }
+
+  // お電話番号（全部）の四角11こ：「□□□ － □□□□ － □□□□」。家の電話（10けた）は最後の四角が空いたままでよい
+  // root の中の [data-digit="phone"] の欄を使う。value() は数字だけ（今までと同じ形）
+  function phoneBoxes(root) {
+    var all = [].slice.call(root.querySelectorAll('[data-digit="phone"]'));
+    var w = wireBoxes(root, all, function (i, d) {
+      // 「090-1234-5678」などを貼ったら、最初の四角から入れる
+      return d.length >= 10 ? { start: 0, digits: d.slice(0, all.length) } : { start: i, digits: d };
+    });
+    function pattern() { return all.map(function (el) { return halfDigits(el.value).slice(0, 1) || "_"; }).join(""); }
+    function firstEmpty() { return all.filter(function (el) { return !el.value; })[0] || all[0]; }
+    return {
+      all: all,
+      value: function () { return pattern().replace(/_/g, ""); },
+      set: function (v) {
+        var d = halfDigits(v).slice(0, all.length);
+        all.forEach(function (el, i) { el.value = d.charAt(i); });
+        w.fire();
+      },
+      clear: function () { all.forEach(function (el) { el.value = ""; }); },
+      // まちがいの説明と、まちがっている四角を返す（まちがいがなければ msg は ""）
+      check: function () {
+        var p = pattern();
+        var d = p.replace(/_/g, "");
+        if (!d) return { msg: "お電話番号を入れてください（例：090-1234-5678）。", el: all[0] };
+        if (/^\d{11}$/.test(p) || /^\d{10}_$/.test(p)) {
+          if (d.charAt(0) !== "0") return { msg: "お電話番号は「0」から始まる番号で入れてください（例：090-1234-5678）。", el: all[0] };
+          return { msg: "", el: null };
+        }
+        if (/_\d/.test(p)) return { msg: "お電話番号のあいだに、空いている四角があります。数字をつめて入れてください。", el: firstEmpty() };
+        return { msg: "お電話番号は11けた（家の電話は10けた）です。空いている四角に数字を入れてください（今は" + d.length + "けた）。", el: firstEmpty() };
+      }
+    };
+  }
+
+  // 1けたずつの四角：カード番号5つ（□ － □□□□）と、お電話番号の下4けた4つ
+  // root の中の [data-digit="card"]（5つ）と [data-digit="tel"]（4つ）の欄を使う
+  function digitBoxes(root) {
+    var card = [].slice.call(root.querySelectorAll('[data-digit="card"]'));
+    var tel = [].slice.call(root.querySelectorAll('[data-digit="tel"]'));
+    var all = card.concat(tel);
+    // 「3-7284」「37284」「３－７２８４」や、電話の4けたを貼ると、四角に分けて入る
+    wireBoxes(root, all, function (i, d) {
+      if (i < card.length && d.length >= card.length) return { start: 0, digits: d };                // カード番号をまるごと
+      if (i >= card.length && d.length >= tel.length) return { start: card.length, digits: d.slice(-tel.length) }; // 電話は最後の4けた
+      return { start: i, digits: d };
     });
     function joined(list) { return list.map(function (el) { return halfDigits(el.value).slice(0, 1); }).join(""); }
     function firstEmpty(list) { return list.filter(function (el) { return !el.value; })[0] || list[0]; }
@@ -426,6 +470,7 @@
     DEMO_MEMBER: DEMO_MEMBER,
     RESERVED_MEMBER_NOS: RESERVED_MEMBER_NOS,
     digitBoxes: digitBoxes,
+    phoneBoxes: phoneBoxes,
     SHOP: SHOP,
     FRY_TIMES: FRY_TIMES,
     MENU: MENU,

@@ -23,7 +23,7 @@
   // 選べる品：定番5品と、今の季節の1品
   var menu = H.menuFor(DAY.m);
 
-  var form, alertBox, dateInput, timeSelect, nameInput, telInput;
+  var form, alertBox, dateInput, timeSelect, nameInput, phone, lkPhone;
 
   // ---------- 商品と個数 ----------
   function renderItems() {
@@ -202,15 +202,13 @@
     if (v.length > NAME_MAX) return "お名前は" + NAME_MAX + "文字までで入れてください（今は" + v.length + "文字）。";
     return "";
   }
-  function checkTelValue(v) {
-    if (!v) return "お電話番号を入れてください。";
-    if (/[^0-9]/.test(v)) return "お電話番号は数字で入れてください（例：090-1234-5678）。";
-    if (v.charAt(0) !== "0") return "お電話番号は「0」から始まる番号で入れてください（例：090-1234-5678）。";
-    if (v.length < 10) return "お電話番号のけた数が足りません（今は" + v.length + "けた）。市外局番から10けたか11けたで入れてください。";
-    if (v.length > 11) return "お電話番号のけた数が多いようです（今は" + v.length + "けた）。10けたか11けたで入れてください。";
-    return "";
+  // お電話番号の四角11こ：まちがっている四角だけに印をつけて、説明を出す
+  function markPhone(boxes) {
+    var r = boxes.check();
+    boxes.all.forEach(function (el) { H.setError(el, ""); });
+    if (r.msg) setErr(r.el, r.msg);
+    return r.msg;
   }
-  function checkTel() { return checkTelValue(telInput.value); }
 
   // エラーを出す（言葉のまとまりで折り返して、最後の1〜2文字がこぼれないように）
   function setErr(field, msg) {
@@ -237,6 +235,7 @@
       setErr(c.field, msg);
       if (msg) count++;
     });
+    if (markPhone(phone)) count++;
     return count;
   }
 
@@ -266,7 +265,7 @@
       date: dateInput.value,
       time: timeSelect.value,
       name: nameInput.value,
-      tel: telInput.value,
+      tel: phone.value(),
       memberNo: member ? member.no : ""
     };
   }
@@ -457,9 +456,9 @@
   function useMember(m) {
     member = m;
     nameInput.value = m.name || "";
-    telInput.value = m.tel || "";
+    phone.set(m.tel || ""); // カードNo参照：お電話番号の四角に入れる
     setErr(nameInput, "");
-    setErr(telInput, "");
+    phone.all.forEach(function (el) { H.setError(el, ""); });
     document.getElementById("member-inputs").hidden = true;
     var ok = document.getElementById("member-ok");
     var msg = document.getElementById("member-ok-msg");
@@ -481,17 +480,15 @@
   function lookupReservations(e) {
     e.preventDefault();
     var nm = document.getElementById("lk-name");
-    var tl = document.getElementById("lk-tel");
     nm.value = toFullWidthName(nm.value);
-    tl.value = toDigits(tl.value);
+    var tel = lkPhone.value();
     var e1 = nm.value ? "" : "ご予約のときのお名前を入れてください。";
-    var e2 = checkTelValue(tl.value);
     setErr(nm, e1);
-    setErr(tl, e2);
+    var e2 = markPhone(lkPhone);
     var out = document.getElementById("lookup-result");
     if (e1 || e2) { out.innerHTML = ""; H.focusFirstError(document.getElementById("lookup-form")); return; }
     var key = function (v) { return toFullWidthName(v || "").replace(/\u3000/g, ""); };
-    var list = upcoming(function (r) { return key(r.name) === key(nm.value) && toDigits(r.tel || "") === tl.value; });
+    var list = upcoming(function (r) { return key(r.name) === key(nm.value) && toDigits(r.tel || "") === tel; });
     out.innerHTML = list.length
       ? '<p class="reserve-lookup__found">受け取りがまだ先のご予約が ' + list.length + " 件あります。</p>" +
         '<ul class="reserve-list">' + list.map(resItemHTML).join("") + "</ul>"
@@ -506,13 +503,29 @@
     dateInput = document.getElementById("pickup-date");
     timeSelect = document.getElementById("pickup-time");
     nameInput = document.getElementById("name");
-    telInput = document.getElementById("tel");
+    // お電話番号は「□□□ － □□□□ － □□□□」の四角11こ（予約のお電話番号と、予約を確かめるのお電話番号）
+    phone = H.phoneBoxes(document.getElementById("tel-area"));
+    lkPhone = H.phoneBoxes(document.getElementById("lk-tel-area"));
+    [phone, lkPhone].forEach(function (boxes) {
+      var area = boxes.all[0].closest(".phone-area");
+      // まちがいが直ったら、すぐに印を消す
+      area.addEventListener("digits-change", function () {
+        if (boxes.all.some(function (el) { return el.getAttribute("aria-invalid"); })) markPhone(boxes);
+      });
+      // 四角のまとまりからはなれたら、まちがいを出す（四角の間やボタンへ移るとき、送るボタンを押したときは出さない）
+      boxes.all.forEach(function (el) {
+        el.addEventListener("blur", function (e) {
+          var to = e.relatedTarget;
+          if (to && (to.type === "submit" || area.contains(to))) return;
+          if (boxes.value() || boxes.all.some(function (x) { return x.getAttribute("aria-invalid"); })) markPhone(boxes);
+        });
+      });
+    });
 
     checks = [
       { field: dateInput, fn: checkDate },
       { field: timeSelect, fn: checkTime },
-      { field: nameInput, fn: checkName },
-      { field: telInput, fn: checkTel }
+      { field: nameInput, fn: checkName }
     ];
     H.phraseWrap(document.querySelector("main .narrow"));
 
@@ -554,7 +567,6 @@
 
     // 入力欄からはなれたら、お名前は全角に、お電話番号は半角数字だけにそろえる
     nameInput.addEventListener("blur", function () { nameInput.value = toFullWidthName(nameInput.value); });
-    telInput.addEventListener("blur", function () { telInput.value = toDigits(telInput.value); });
     // 入力中にまちがいが直ったら、すぐにエラーの表示を消す
     // （「確認へ進む」を押したときは、ここではエラーを出さない。先にエラーが出るとボタンがずれて押せなくなるため）
     checks.forEach(function (c) {
@@ -591,7 +603,6 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       nameInput.value = toFullWidthName(nameInput.value);
-      telInput.value = toDigits(telInput.value);
       var n = validateAll();
       if (n > 0) {
         showAlert(alertBox, "入力が足りないところが " + n + " か所あります。赤い文字の説明を見て直してください。");

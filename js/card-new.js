@@ -19,27 +19,11 @@
       .replace(/\u3000{2,}/g, "\u3000")   // スペースが続いたら1つに
       .replace(/^\u3000+|\u3000+$/g, ""); // 前後のスペースはとる
   }
-  // お電話番号：全角数字・ハイフン・すき間をとって、半角の数字だけにする
-  function toTelDigits(s) {
-    return String(s)
-      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
-      .replace(/[\s\u3000\-‐－―ー−()（）]/g, "");
-  }
-
   function checkName(v) {
     if (!v) return "お名前を入れてください。ニックネームでも大丈夫です。";
     if (v.length > NAME_MAX) return "お名前は" + NAME_MAX + "文字までで入れてください（今は" + v.length + "文字）。";
     return "";
   }
-  function checkTel(v) {
-    if (!v) return "お電話番号を入れてください。";
-    if (/[^0-9]/.test(v)) return "お電話番号は数字で入れてください（例：090-1234-5678）。";
-    if (v.charAt(0) !== "0") return "お電話番号は「0」から始まる番号で入れてください（例：090-1234-5678）。";
-    if (v.length < 10) return "お電話番号のけた数が足りません（今は" + v.length + "けた）。市外局番から10けたか11けたで入れてください。";
-    if (v.length > 11) return "お電話番号のけた数が多いようです（今は" + v.length + "けた）。10けたか11けたで入れてください。";
-    return "";
-  }
-
   // ---------- カード番号：数字1けた-数字4けた（例 3-7284）。連番にせず、ほかと重ならないように ----------
   function randomInt(max) {
     if (window.crypto && window.crypto.getRandomValues) {
@@ -60,7 +44,7 @@
   // エラーを出す（言葉のまとまりで折り返して、最後の1〜2文字がこぼれないように）
   function setErr(field, msg) {
     H.setError(field, msg);
-    if (msg) H.phraseWrap(document.getElementById(field.id + "-error"));
+    if (msg) H.phraseWrap(document.getElementById(field.getAttribute("data-error") || field.id + "-error"));
   }
 
   // ---------- カードを描く ----------
@@ -100,7 +84,15 @@
     var form = document.getElementById("card-form");
     var alertBox = document.getElementById("form-alert");
     var nameInput = document.getElementById("name");
-    var telInput = document.getElementById("tel");
+    // お電話番号は「□□□ － □□□□ － □□□□」の四角11こ（1けた打つと次の四角へ）
+    var phone = H.phoneBoxes(document.getElementById("tel-area"));
+    function markPhone() {
+      var r = phone.check();
+      phone.all.forEach(function (el) { H.setError(el, ""); });
+      if (r.msg) setErr(r.el, r.msg);
+      return r.msg;
+    }
+    function phoneInvalid() { return phone.all.some(function (el) { return el.getAttribute("aria-invalid"); }); }
     // 説明の文が、最後に1〜2文字だけ次の行にこぼれないようにする（js/common.js）
     H.phraseWrap(document.querySelector("main .narrow"));
 
@@ -117,26 +109,29 @@
       if (toSubmit(e)) return;
       if (nameInput.value || nameInput.getAttribute("aria-invalid")) setErr(nameInput, checkName(nameInput.value));
     });
-    telInput.addEventListener("blur", function (e) {
-      telInput.value = toTelDigits(telInput.value);
-      if (toSubmit(e)) return;
-      if (telInput.value || telInput.getAttribute("aria-invalid")) setErr(telInput, checkTel(telInput.value));
+    // 四角のまとまりからはなれたら、まちがいを出す（四角の間や「1つ消す」「全部消す」へ移るときは出さない）
+    var phoneArea = document.getElementById("tel-area");
+    phone.all.forEach(function (el) {
+      el.addEventListener("blur", function (e) {
+        if (toSubmit(e) || (e.relatedTarget && phoneArea.contains(e.relatedTarget))) return;
+        if (phone.value() || phoneInvalid()) markPhone();
+      });
     });
     // まちがいが直ったら、すぐにエラーの表示を消す
     nameInput.addEventListener("input", function () {
       if (nameInput.getAttribute("aria-invalid")) setErr(nameInput, checkName(toFullWidthName(nameInput.value)));
     });
-    telInput.addEventListener("input", function () {
-      if (telInput.getAttribute("aria-invalid")) setErr(telInput, checkTel(toTelDigits(telInput.value)));
+    phoneArea.addEventListener("digits-change", function () {
+      if (phoneInvalid()) markPhone();
     });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       nameInput.value = toFullWidthName(nameInput.value);
-      telInput.value = toTelDigits(telInput.value);
-      var errs = [[nameInput, checkName(nameInput.value)], [telInput, checkTel(telInput.value)]];
+      var errs = [[nameInput, checkName(nameInput.value)]];
       var count = 0;
       errs.forEach(function (x) { setErr(x[0], x[1]); if (x[1]) count++; });
+      if (markPhone()) count++;
       if (count) {
         H.showFormAlert(alertBox, "直してほしいところが " + count + " か所あります。赤い文字の説明を見てください。");
         H.phraseWrap(alertBox);
@@ -147,7 +142,7 @@
 
       var members = H.load(MEMBERS_KEY, {});
       var no = newMemberNo(members);
-      var m = { no: no, name: nameInput.value, tel: telInput.value, stamps: 0, createdAt: new Date().toISOString() };
+      var m = { no: no, name: nameInput.value, tel: phone.value(), stamps: 0, createdAt: new Date().toISOString() };
       members[no] = m;
       if (!H.save(MEMBERS_KEY, members)) {
         H.showFormAlert(alertBox, "このブラウザでは保存できませんでした。プライベートモードなどを止めて、もう一度ためしてください。");
