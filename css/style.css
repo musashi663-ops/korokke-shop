@@ -1237,3 +1237,86 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
   .mypage-past li { grid-template-columns: 12em minmax(0, 1fr); gap: 0.75rem; }
 }
 .mypage-btns { justify-content: center; }
+
+/* ---------- 予約・取り置き：カード番号・マイページとつなぐ（カードをつくる・マイページと同じ、生成り＋木の色） ---------- */
+.reserve :is(p, label, .hint, h2, .reserve-list li) { word-break: auto-phrase; }
+/* 確かめる画面の表：せまい画面では、見出し（dt）の下に中身（dd）を置く */
+.reserve .confirm-list div { grid-template-columns: 8.5em minmax(0, 1fr); }
+@media (max-width: 479px) {
+  .reserve .confirm-list div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
+.reserve :is(label, .hint, li, dd, .member-ok p) .nb { display: inline-block; }
+.reserve .card {
+  background: linear-gradient(160deg, #fffaf0, #f6ead3);
+  border: 1px solid #dcc29a;
+}
+.reserve .card h2 { margin-top: 0; }
+.reserve-intro {
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: #fff3d6;
+  border: 1px dashed #c9a46f;
+  line-height: 1.8;
+}
+.reserve-terms { margin: 0.6rem 0 0; }
+#member-inputs .form-alert { margin: 0 0 0.75rem; }
+.member-ok p { margin: 0 0 0.75rem; font-weight: 700; color: #6b2f08; }
+
+/* あなたのご予約・予約を確かめるの一覧 */
+.reserve-list { list-style: none; margin: 0 0 0.6rem; padding: 0; }
+.reserve-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: #fffdf7;
+  border: 1px dashed #b98a55;
+}
+.reserve-list li + li { margin-top: 0.5rem; }
+.reserve-list small { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
+.reserve-list__no { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.06em; color: #6b2f08; }
+.reserve-list__when { font-weight: 700; }
+.reserve-lookup { margin-top: 1.5rem; }
+.reserve-lookup #lookup-result { margin-top: 0.9rem; }
+.reserve-lookup__found { font-weight: 700; }
+.reserve-lookup__none { color: var(--ink-soft); margin: 0; }
+
+/* 予約が終わった画面：予約番号を大きく、その下に予約番号だけのQRコード */
+.reserve-done { text-align: center; }
+.reserve-done h2 { justify-content: center; }
+.reserve-done__label { margin: 0.5rem 0 0; font-weight: 700; color: var(--ink-soft); }
+.reserve-done__no {
+  margin: 0.1rem 0 0.8rem;
+  font-size: clamp(2rem, 10vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #6b2f08;
+  white-space: nowrap;
+}
+.reserve-done__qr {
+  width: min(180px, 55vw);
+  margin: 0 auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #d9bf94;
+  border-radius: 10px;
+}
+.reserve-done__qr svg { display: block; width: 100%; height: auto; }
+.reserve-done__show { margin: 0.6rem 0 1rem; font-weight: 800; color: #8a3e0c; }
+.reserve-done__list { text-align: left; }
+.reserve-done__list ul { margin: 0 0 0.3rem; padding-left: 1.2em; }
+.reserve-done__shot { margin: 1rem 0 0.3rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: #fff3d6; font-weight: 700; }
+.reserve-done__btns { justify-content: center; }
+/* 確かめる画面の「直す」「予約する」：せまい画面でもはみ出さないよう、半分ずつにする */
+.reserve #confirm-view .sticky-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.reserve #confirm-view .sticky-bar .btn { min-width: 0; }
+/* 合計の表示：言葉のまとまりの区切り（span）は、たてに並べない */
+.reserve .sticky-bar__total span span { display: inline; }
+/* 入力欄の下に「予約を確かめる」が続くので、下の余白をもどす */
+.reserve #reserve-form .sticky-bar { margin-bottom: 0; }
+/* リンクの中を言葉のまとまりで区切っても、下線は全部に引く */
+.reserve a :is(.ph, .nb) { text-decoration: underline; }
+/* 「男爵いものほくほくコロッケ × 2個」の、名前と「×」の間 */
+.reserve .qty-x { margin-left: 0.3em; }
