@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>カード番号の入力｜ばぁばのコロッケ屋（練習用の架空のお店）</title>
-  <meta name="description" content="練習用の架空のコロッケ専門店のポイント確認（カード番号入力）ページです。">
+  <title>マイページに移りました｜ばぁばのコロッケ屋（練習用の架空のお店）</title>
+  <meta name="description" content="練習用の架空のコロッケ専門店のマイページへの案内です。">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#7a4a24">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cellipse cx='22' cy='18' rx='20' ry='14' fill='%23c9731d'/%3E%3Cellipse cx='20' cy='15' rx='17' ry='11' fill='%23f2b544'/%3E%3C/svg%3E">
+  <meta http-equiv="refresh" content="0; url=mypage.html">
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/common.js" defer></script>
-  <script src="js/card-login.js" defer></script>
+
 </head>
 <body>
   <p class="practice-banner" role="note"><strong>練習用</strong>これは練習用の架空のお店です。実在のお店・住所・電話番号ではありません。</p>
@@ -31,7 +31,7 @@
           <li><a href="index.html">トップ</a></li>
           <li><a href="reserve.html">予約・取り置き</a></li>
           <li><a href="card-new.html">カードをつくる</a></li>
-          <li><a href="card-login.html" aria-current="page">ポイント確認</a></li>
+          <li><a href="mypage.html" aria-current="page">マイページ</a></li>
         </ul>
       </nav>
     </div>
@@ -39,25 +39,8 @@
 
   <main id="main">
     <div class="narrow">
-      <h1>ポイントを確認する</h1>
-      <p class="lead">ポイントカードの番号（12けた）を入れてください。</p>
-
-      <form id="login-form" class="card" novalidate>
-        <div class="form-group">
-          <label for="card-no">カード番号<span class="req">必須</span></label>
-          <span class="hint" id="card-no-hint">空白やハイフンはあってもなくてもかまいません。例：8123 4567 8901</span>
-          <input type="text" id="card-no" name="cardNo" inputmode="numeric" autocomplete="off" maxlength="16" aria-describedby="card-no-hint card-no-error" required>
-          <p class="field-error" id="card-no-error" hidden></p>
-        </div>
-        <button type="submit" class="btn btn--block">ポイントを見る</button>
-      </form>
-
-      <section class="card" id="recent" hidden aria-labelledby="recent-title">
-        <h2 id="recent-title">このブラウザでつくったカード</h2>
-        <ul id="recent-list"></ul>
-      </section>
-
-      <p>まだカードをお持ちでない方は <a href="card-new.html">ポイントカードをつくる</a> へ。</p>
+      <h1>マイページに移りました</h1>
+      <p>「ポイント確認」は「マイページ」になりました。自動で移らないときは、<a href="mypage.html">マイページ</a>を開いてください。</p>
     </div>
   </main>
 

@@ -1169,3 +1169,71 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
   }
   .pcard-layout:not(.is-done) .pcard-sample__title { margin-top: 0.3rem; }
 }
+
+/* ---------- マイページ（カードをつくるページと同じ、生成り＋木の色） ---------- */
+.mypage :is(p, label, .hint, h1, h2, li) { word-break: auto-phrase; }
+.mypage :is(label, .hint, h1, .mypage-stamps, .mypage-res__tel, .mypage-past__items, .mypage-res__items, .mypage-new) .nb { display: inline-block; }
+.mypage-login, .mypage-box {
+  background: linear-gradient(160deg, #fffaf0, #f6ead3);
+  border: 1px solid #dcc29a;
+}
+.mypage-new { margin-top: 0.9rem; text-align: center; font-size: 0.9rem; }
+.mypage-no { margin: -0.25rem 0 1rem; color: var(--ink-soft); }
+.mypage-no strong { font-size: 1.15rem; letter-spacing: 0.06em; color: #6b2f08; margin-left: 0.3em; }
+.mypage-msg { padding: 0.6rem 0.9rem; border-radius: 10px; background: #fff3d6; border: 1px solid #e3c27a; font-weight: 700; }
+.mypage-box h2 { margin-top: 0; }
+.mypage-rule { margin: 0.9rem 0 0; }
+.mypage-empty { color: var(--ink-soft); }
+.mypage-empty p { margin: 0.2rem 0; }
+
+/* 今のご予約：日時と予約番号を大きく */
+.mypage-res { padding: 0.9rem 1rem; border-radius: 12px; background: #fffdf7; border: 1px dashed #b98a55; }
+.mypage-res + .mypage-res { margin-top: 0.8rem; }
+.mypage-res p { margin: 0; }
+.mypage-res small { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+.mypage-res__when { font-size: 1.35rem; font-weight: 800; color: #6b2f08; }
+.mypage-res__items { margin: 0.5rem 0; padding-left: 1.2em; }
+.mypage-res__total { font-weight: 700; }
+.mypage-res__total small { display: inline-block; font-weight: 400; }
+.mypage-res__no { margin-top: 0.6rem !important; }
+.mypage-res__no strong { font-size: 1.45rem; letter-spacing: 0.06em; color: #6b2f08; overflow-wrap: anywhere; }
+.mypage-res__act { margin-top: 0.8rem; }
+.mypage-res__act .btn-row { margin-top: 0.5rem; }
+.mypage-res__ask { font-weight: 700; }
+.mypage-res__tel { margin-top: 0.8rem !important; font-weight: 700; color: #8a3e0c; }
+
+/* ポイント：スタンプ20個の小さな丸 */
+.mypage-stamps { font-size: 1.05rem; margin: 0 0 0.7rem; }
+.mypage-stamps strong { font-size: 1.6rem; color: #6b2f08; }
+.mypage-stampbar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-width: 26rem;
+}
+.mypage-stampbar__dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px dashed #b98a55;
+  background: #fffaf0;
+  display: grid;
+  place-items: center;
+  font-family: "Hachi Maru Pop", "Hiragino Maru Gothic ProN", var(--font);
+  font-size: clamp(0.6rem, 2.6vw, 0.8rem);
+  color: #c3a079;
+}
+.mypage-stampbar__dot.is-stamped { background: #c0392b; border: 1.5px solid #9b2c20; color: #fff; }
+
+/* これまでのご予約：日付と中身 */
+.mypage-past { list-style: none; margin: 0; padding: 0; }
+.mypage-past li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem; padding: 0.55rem 0; border-bottom: 1px dashed #d8bf98; }
+.mypage-past li:last-child { border-bottom: 0; }
+.mypage-past__date { font-weight: 700; color: #6b2f08; }
+.mypage-past__tag { display: inline-block; margin-left: 0.5em; padding: 0 0.5em; font-size: 0.75rem; border-radius: 999px; background: #e9dccb; color: #5c4632; vertical-align: 0.1em; }
+@media (min-width: 560px) {
+  .mypage-past li { grid-template-columns: 12em minmax(0, 1fr); gap: 0.75rem; }
+}
+.mypage-btns { justify-content: center; }
