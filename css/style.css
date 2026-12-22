@@ -1360,3 +1360,52 @@ body:has(.pcard-layout) { --page-w: calc(1100px + 2rem); } /* トップと同じ
   .digit-area__btns { flex-direction: column; margin-bottom: 0; }
   .digit-area__btns .digit-btn { flex: none; width: 7.5em; }
 }
+
+/* ---------- ▼テスト用リセットボタン（テストが終わったら、ここから下の「テスト用」の所をまとめて消す）---------- */
+.site-nav li.site-nav__test { margin-left: 0.6rem; }
+.test-reset-btn {
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
+  border: 2px dashed #fff;
+  border-radius: 8px;
+  background: repeating-linear-gradient(-45deg, #5b5b5b 0 8px, #474747 8px 16px);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.test-reset-btn:hover { background: #333; }
+.test-reset-btn:focus-visible { outline: 3px solid var(--golden); outline-offset: 2px; }
+.site-header--photo .test-reset-btn { border-color: #fff; }
+.test-reset {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.5);
+}
+.test-reset[hidden] { display: none; }
+.test-reset__box {
+  width: 100%; max-width: 26rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 3px dashed #5b5b5b;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+.test-reset__tag {
+  display: inline-block; margin: 0 0 0.5rem;
+  padding: 0.1rem 0.6rem; border-radius: 999px;
+  background: #5b5b5b; color: #fff; font-size: 0.8rem; font-weight: 700;
+}
+.test-reset__title { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 800; }
+.test-reset__title:focus { outline: none; }
+.test-reset__msg { margin: 0 0 0.5rem; font-weight: 700; }
+.test-reset__note { margin: 0 0 1rem; font-size: 0.9rem; color: var(--ink-soft); }
+.test-reset .nb { display: inline-block; }
+.test-reset__btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; }
+.test-reset__btns .btn { min-width: 0; }
+.test-reset__ok { background: #b3261e; border-color: #b3261e; }
+.test-reset__ok:hover { background: #8c1d17; border-color: #8c1d17; }
+/* ▲テスト用リセットボタン ここまで */
